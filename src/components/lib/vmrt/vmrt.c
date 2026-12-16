@@ -499,6 +499,8 @@ vmrt_vm_vcpu_start(struct vmrt_vm_vcpu *vcpu)
 	sched_thd_param_set(vcpu->handler_tid, sched_param_pack(SCHEDP_PRIO, 31));
 }
 
+unsigned long vmrt_no_exit; /* returns from the vCPU that were no VM exit */
+
 void
 vmrt_vm_exception_handler(void *_vcpu)
 {
@@ -510,9 +512,19 @@ vmrt_vm_exception_handler(void *_vcpu)
 	shared_region = vcpu->shared_region;
 	while (1)
 	{
+		/*
+		 * This thread also runs again without a VM exit: when the host's timer interrupts the vCPU inside
+		 * an errand, the scheduler comes back here, and the region still describes the last exit.
+		 * Handling that one twice is wrong, so only a reason the kernel wrote since the resume counts.
+		 */
+		*(volatile u64_t *)&shared_region->reason = VMRT_NO_EXIT;
 		vmrt_vm_vcpu_resume(vcpu);
-	
-		reason = shared_region->reason;
+
+		reason = *(volatile u64_t *)&shared_region->reason;
+		if (reason == VMRT_NO_EXIT) {
+			vmrt_no_exit++;
+			continue;
+		}
 
 		vmrt_handle_reason(vcpu, reason);
 		rdtscll(curr_tsc);

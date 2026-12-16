@@ -77,6 +77,9 @@ void vmrt_vm_create(struct vmrt_vm_comp *vm, char *name, u8_t num_vcpu, u64_t vm
 void vmrt_vm_mem_init(struct vmrt_vm_comp *vm, void *mem);
 void vmrt_vm_vcpu_init(struct vmrt_vm_comp *vm, u32_t vcpu_nr);
 void vmrt_vm_vcpu_resume(struct vmrt_vm_vcpu *vcpu);
+
+#define VMRT_NO_EXIT (~0ULL)
+extern unsigned long vmrt_no_exit;
 void vmrt_vm_data_copy_to(struct vmrt_vm_comp *vm, char *image, u64_t size, paddr_t gpa);
 void vmrt_vm_exception_handler(void *vcpu);
 void vmrt_vm_vcpu_start(struct vmrt_vm_vcpu *vcpu);
