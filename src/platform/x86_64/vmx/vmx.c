@@ -382,6 +382,12 @@ vmx_thd_init(struct thread *thd, void *vm_pgd, struct cap_vm_vmcb *vmcb)
 	VMX_DEBUG("VMCS VPID: %u\n", vmcs->vpid);
 
 	thd->vm_vcpu_shared_region = shared_region;
+	/*
+	 * A guest may use the vector registers at any time, and never takes the #NM that marks a host
+	 * thread as a user of them. Without this mark fpu_switch() neither saves the guest's registers
+	 * when the VMM uses its own nor restores them.
+	 */
+	thd->fpu.status = 1;
 	thd->exception_handler = vmcb->handler_thd->t;
 
 	/* TODO: Need to make this more readable, but this is fine now since the setting will never change, less likely to modify this */

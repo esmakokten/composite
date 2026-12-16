@@ -464,6 +464,8 @@ cap_thd_switch(struct pt_regs *regs, struct thread *curr, struct thread *next, s
 	 */
 	if (next->thd_type == THD_TYPE_VM && next->invstk_top == 0) {
 		assert(next->vcpu_ctx.state != VM_THD_STATE_VMCALL_FAST);
+		/* this does not return, so it never reaches thd_switch_update(): the guest's vector registers go back here */
+		fpu_switch(next);
 		thd_vm_exec(next);
 	}
 
