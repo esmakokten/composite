@@ -17,6 +17,7 @@ DLDIR=${DLDIR:-$TOP/third_party}
 B=$PWD/build; mkdir -p "$B/dl"
 NGX=nginx-1.26.3; OSSL=openssl-3.0.17
 OSSL_SHA=dfdd77e4ea1b57ff3a6dbde6b0bdc3f31db5ac99e7fdd4eaf9e1fbb6ec2db8ce
+NGX_SHA=69ee2b237744036e61d24b836668aad3040dda461fe6f570f1787eab570c75aa
 J=$(( $(nproc) > 16 ? 16 : $(nproc) ))
 
 get() { # <file> <url>
@@ -26,6 +27,7 @@ get() { # <file> <url>
 get $OSSL.tar.gz https://github.com/openssl/openssl/releases/download/$OSSL/$OSSL.tar.gz
 get $NGX.tar.gz https://nginx.org/download/$NGX.tar.gz
 echo "$OSSL_SHA  $B/dl/$OSSL.tar.gz" | sha256sum -c - > /dev/null
+echo "$NGX_SHA  $B/dl/$NGX.tar.gz" | sha256sum -c - > /dev/null
 
 GCCINC=$(gcc -print-file-name=include)
 CG="-m64 -mcmodel=large -O2 -fno-pic -fno-pie -fno-stack-protector -fno-omit-frame-pointer -fno-merge-constants"

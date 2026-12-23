@@ -461,7 +461,7 @@ b_struct_in(long nr, long fd, const void *s, unsigned long n, unsigned long max,
 }
 
 /* An output structure with an in-out length: (value at argument vi, length at argument vi + 1).
- * The length nginx learns is what Linux wrote; the bytes copied never exceed nginx's buffer. */
+ * A length beyond nginx's buffer is refused: Linux reports one only for addresses nginx never uses. */
 static long
 b_struct_out(long nr, long fd, void *v, socklen_t *len, long a[6], int vi)
 {
@@ -485,8 +485,8 @@ b_struct_out(long nr, long fd, void *v, socklen_t *len, long a[6], int vi)
 	if (r < 0) return reject(nr);
 	if (cap) {
 		memcpy(&got, dat + 256, sizeof(got));
-		if (got > 256) return reject(nr);
-		memcpy(v, dat, got < cap ? got : cap);
+		if (got > cap) return reject(nr); /* nginx copies `len` bytes of its own buffer afterwards */
+		memcpy(v, dat, got);
 		*len = got;
 	}
 

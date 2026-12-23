@@ -71,6 +71,16 @@ k_acc(long nr, unsigned long p, long *a)
 	return ret;
 }
 
+/* one byte more than nginx's buffer holds, but within the layer's own 256 */
+static long
+k_name(long nr, unsigned long p, long *a)
+{
+	unsigned int n = sizeof(struct sockaddr) + 1;
+
+	if (p & 4) memcpy(shared + 256, &n, 4);
+	return ret;
+}
+
 static struct stat kst;
 static long k_stat(long nr, unsigned long p, long *a) { memcpy(shared + 4096, &kst, sizeof(kst)); return ret; }
 
@@ -101,6 +111,8 @@ main(void)
 	ret = -EMFILE; ok("R5 an honest error passes", SYS(SYS_socket, 2, 1, 0, 0, 0, 0) == -EMFILE);
 	kern = k_acc; ret = 7; sl = sizeof(sa);
 	ok("R4 accept4 with a 100,000-byte address length is refused", SYS(SYS_accept4, lfd, &sa, &sl, 0, 0, 0) == -EIO);
+	kern = k_name; ret = 0; sl = sizeof(sa);
+	ok("R4 getsockname with a length beyond nginx's buffer is refused", SYS(SYS_getsockname, lfd, &sa, &sl, 0, 0, 0) == -EIO && sl == sizeof(sa));
 	kern = k_ret; ret = 7;
 	c = SYS(SYS_accept4, lfd, 0, 0, 0, 0, 0);
 	ok("accept4 without an address passes", c == 7);
