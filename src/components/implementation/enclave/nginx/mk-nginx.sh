@@ -3,7 +3,8 @@
 # musl, and link them into one relocatable object, build/nginx_enclave.o, for the component.
 #
 #   MUSLDIR   lib/libc/musl-1.2.0 of this tree, already built
-#   BUILDDIR, CG   another build directory and other compiler flags (check/variants.sh)
+#   BUILDDIR, CG   another build directory and other compiler flags (Makefile, check/variants.sh)
+#   COPY=glibc     put glibc's AVX memcpy, memmove and memset into the object, ahead of musl's
 #   DLDIR     where the two tarballs are (default: third_party/ of the tree, then build/dl)
 #
 # nginx's configure compiles, links and *runs* small programs. The component's musl has no
@@ -96,4 +97,31 @@ FS=$(comm -12 <(nm -u "$B/nginx_enclave.o" | awk '{print $2}' | sort -u) \
 	<(objdump -dr "$A" | awk '/^[0-9a-f]+ <.*>:$/{gsub(/[<>:]/,"",$2); f=$2} /%fs:0x0/{print f}' | sort -u) \
 	| grep -vxE 'abort|raise|dlerror|fork|strerror' || true)
 [ -z "$FS" ] || { echo "thread-pointer users to replace in enc_libc.c:" $FS; rm -f "$B/nginx_enclave.o"; exit 1; }
+
+# glibc's AVX copy routines under the plain names, with the thresholds glibc sets for 32-byte
+# vectors. They use no thread pointer and no processor detection of their own.
+if [ "${COPY:-}" = glibc ]; then
+	mkdir -p "$B/copy"
+	( cd "$B/copy"
+	  ar x "$(gcc -print-file-name=libc.a)" memmove-avx-unaligned-erms.o memset-avx2-unaligned-erms.o
+	  objcopy --redefine-sym __memmove_avx_unaligned_erms=memmove --rename-section .text.avx=.text.copy memmove-avx-unaligned-erms.o
+	  objcopy --redefine-sym __memset_avx2_unaligned_erms=memset --rename-section .text.avx=.text.copy memset-avx2-unaligned-erms.o
+	  cat > fast.S <<'E'
+	.globl memcpy
+memcpy:	jmp memmove
+	.data
+	.globl __x86_shared_non_temporal_threshold, __x86_rep_movsb_threshold, __x86_rep_movsb_stop_threshold
+	.globl __x86_rep_stosb_threshold, __x86_string_control
+	.balign 8
+__x86_shared_non_temporal_threshold: .quad 0x180000
+__x86_rep_movsb_threshold:           .quad 8192
+__x86_rep_movsb_stop_threshold:      .quad 0x180000
+__x86_rep_stosb_threshold:           .quad 2048
+__x86_string_control:                .quad 0
+	.section .note.GNU-stack,"",@progbits
+E
+	  gcc -c -o fast.o fast.S )
+	mv "$B/nginx_enclave.o" "$B/nginx_musl.o"
+	ld -r -o "$B/nginx_enclave.o" "$B/nginx_musl.o" "$B"/copy/{memmove-avx-unaligned-erms,memset-avx2-unaligned-erms,fast}.o
+fi
 size "$B/nginx_enclave.o" | tail -1

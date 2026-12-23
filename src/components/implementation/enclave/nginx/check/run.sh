@@ -1,10 +1,11 @@
 #!/bin/bash
 # Host checks, no boot: (1) enc_sys.c against a lying kernel; (2) the whole enclave as a Linux
-# process, serving TLS. Needs build/nginx_enclave.o. Writes only under check/run/.
+# process, serving TLS. Needs build/fast/nginx_enclave.o, or the object named by NGX. Writes only under check/run/.
 set -euo pipefail
 cd "$(dirname "$0")"
 D=$PWD; N=$D/..; TOP=$(git rev-parse --show-toplevel); C=$TOP/src/components
 export MUSLDIR=${MUSLDIR:-$C/lib/libc/musl-1.2.0}
+NGX=${NGX:-$N/build/fast/nginx_enclave.o}
 R=$D/run; mkdir -p "$R"
 A=$MUSLDIR/lib/libc.a; [ -f "$A" ] || A=$MUSLDIR/obj/lib/libc.a
 F="-O2 -g -m64 -mcmodel=large -fno-pic -fno-pie -fno-stack-protector -D_GNU_SOURCE -DENC_HOST -nostdinc
@@ -13,11 +14,11 @@ F="-O2 -g -m64 -mcmodel=large -fno-pic -fno-pie -fno-stack-protector -D_GNU_SOUR
 "$N/mk-files.sh"
 for f in enc_sys enc_libc enclave enc_files; do gcc $F -c -o "$R/$f.o" "$N/$f.c"; done
 gcc $F -c -o "$R/iago.o" iago.c
-"$N/build/enc-cc" -o iago "$R/iago.o" "$R/enc_sys.o"
+"$(dirname "$NGX")/enc-cc" -o iago "$R/iago.o" "$R/enc_sys.o"
 ./iago | tee "$R/iago.txt" | tail -1; grep FAIL "$R/iago.txt" && exit 1
 
 gcc $F -DHOST_PORT=${HOST_PORT:-8443} -c -o "$R/hostrun.o" hostrun.c
-ld -static ${HOST_OUT:+-s} -o ${HOST_OUT:-hostrun} "$R"/{hostrun,enclave,enc_sys,enc_libc,enc_files}.o "$N/build/nginx_enclave.o" --start-group "$A" "$(gcc -print-libgcc-file-name)" --end-group
+ld -static ${HOST_OUT:+-s} -o ${HOST_OUT:-hostrun} "$R"/{hostrun,enclave,enc_sys,enc_libc,enc_files}.o "$NGX" --start-group "$A" "$(gcc -print-libgcc-file-name)" --end-group
 
 [ -z "${HOST_OUT:-}" ] || exit 0 # only the binary: the guest measurement's third arm
 

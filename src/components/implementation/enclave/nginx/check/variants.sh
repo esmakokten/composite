@@ -17,6 +17,8 @@ A=$MUSLDIR/lib/libc.a; [ -f "$A" ] || A=$MUSLDIR/obj/lib/libc.a
 F="-O2 -m64 -mcmodel=large -fno-pic -fno-pie -fno-stack-protector -D_GNU_SOURCE -DENC_HOST -nostdinc
    -isystem $MUSLDIR/include -isystem $(gcc -print-file-name=include) -I$N -I$C/interface/enclave -w"
 
+[ -f "$N/build/nginx_enclave.o" ] || "$N/mk-nginx.sh" # the component's flags
+
 # nginx and OpenSSL again, same versions and options, ordinary flags
 SMALL=$N/build/small; mkdir -p "$SMALL/dl"; cp -n "$N"/build/dl/*.tar.gz "$SMALL/dl/"
 [ -f "$SMALL/nginx_enclave.o" ] || BUILDDIR=$(realpath "$SMALL") CG="-m64 -O2 -fno-pic -fno-pie -fno-stack-protector" "$N/mk-nginx.sh"
