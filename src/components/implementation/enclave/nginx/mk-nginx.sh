@@ -3,6 +3,7 @@
 # musl, and link them into one relocatable object, build/nginx_enclave.o, for the component.
 #
 #   MUSLDIR   lib/libc/musl-1.2.0 of this tree, already built
+#   BUILDDIR, CG   another build directory and other compiler flags (check/variants.sh)
 #   DLDIR     where the two tarballs are (default: third_party/ of the tree, then build/dl)
 #
 # nginx's configure compiles, links and *runs* small programs. The component's musl has no
@@ -14,7 +15,7 @@ cd "$(dirname "$0")"
 : "${MUSLDIR:?}"
 TOP=$(git rev-parse --show-toplevel)
 DLDIR=${DLDIR:-$TOP/third_party}
-B=$PWD/build; mkdir -p "$B/dl"
+B=${BUILDDIR:-$PWD/build}; mkdir -p "$B/dl"
 NGX=nginx-1.26.3; OSSL=openssl-3.0.17
 OSSL_SHA=dfdd77e4ea1b57ff3a6dbde6b0bdc3f31db5ac99e7fdd4eaf9e1fbb6ec2db8ce
 NGX_SHA=69ee2b237744036e61d24b836668aad3040dda461fe6f570f1787eab570c75aa
@@ -30,7 +31,7 @@ echo "$OSSL_SHA  $B/dl/$OSSL.tar.gz" | sha256sum -c - > /dev/null
 echo "$NGX_SHA  $B/dl/$NGX.tar.gz" | sha256sum -c - > /dev/null
 
 GCCINC=$(gcc -print-file-name=include)
-CG="-m64 -mcmodel=large -O2 -fno-pic -fno-pie -fno-stack-protector -fno-omit-frame-pointer -fno-merge-constants"
+CG=${CG:-"-m64 -mcmodel=large -O2 -fno-pic -fno-pie -fno-stack-protector -fno-omit-frame-pointer -fno-merge-constants"}
 INC="-nostdinc -isystem $MUSLDIR/include -isystem $GCCINC"
 
 # --- OpenSSL: as lib/openssl/configure-cos.sh, plus files, sockets and libssl
