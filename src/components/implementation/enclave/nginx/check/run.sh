@@ -16,8 +16,10 @@ gcc $F -c -o "$R/iago.o" iago.c
 "$N/build/enc-cc" -o iago "$R/iago.o" "$R/enc_sys.o"
 ./iago | tee "$R/iago.txt" | tail -1; grep FAIL "$R/iago.txt" && exit 1
 
-gcc $F -c -o "$R/hostrun.o" hostrun.c
-ld -static -o hostrun "$R"/{hostrun,enclave,enc_sys,enc_libc,enc_files}.o "$N/build/nginx_enclave.o" --start-group "$A" "$(gcc -print-libgcc-file-name)" --end-group
+gcc $F -DHOST_PORT=${HOST_PORT:-8443} -c -o "$R/hostrun.o" hostrun.c
+ld -static ${HOST_OUT:+-s} -o ${HOST_OUT:-hostrun} "$R"/{hostrun,enclave,enc_sys,enc_libc,enc_files}.o "$N/build/nginx_enclave.o" --start-group "$A" "$(gcc -print-libgcc-file-name)" --end-group
+
+[ -z "${HOST_OUT:-}" ] || exit 0 # only the binary: the guest measurement's third arm
 
 # hostrun drops the leading slash of /nginx/... paths, so its working directory stands for /
 rm -rf "$R/root"; mkdir -p "$R/root/nginx/html" "$R/root/nginx/logs"; 

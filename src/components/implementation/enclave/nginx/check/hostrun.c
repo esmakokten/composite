@@ -5,11 +5,18 @@
  * calls, libc and thread-pointer faults, stack and heap sizes. Freestanding: the only libc in
  * the binary is the enclave's, so this file makes its own system calls.
  *
+ * With -DHOST_PORT=8444 it is also the third arm of the guest measurement: the enclave's exact code
+ * and copies with no crossing, beside the enclave on 8443. Changing the port in bind is something
+ * the untrusted side can always do.
+ *
  * Run it in a directory that has nginx/html and nginx/logs (run.sh).
  */
 extern unsigned long enclave_op(unsigned long op, unsigned long a, unsigned long b, unsigned long c);
 extern void enc_host_attach(void *buf, unsigned long len);
 
+#ifndef HOST_PORT
+#define HOST_PORT 8443
+#endif
 static unsigned char shm[2 << 20] __attribute__((aligned(4096)));
 
 static long enc_errand(long op, long a, long b, long c);
@@ -29,6 +36,7 @@ enc_errand(long op, long a, long b, long c)
 	if (r == ENC_SYSCALL) {
 		int i = q->nr == 257 || q->nr == 262 /* openat, newfstatat */ ? 1 : q->nr == 83 || q->nr == 87 /* mkdir, unlink */ ? 0 : -1;
 
+		if (q->nr == 49 /* bind */) { shm[q->a[1] + 2] = HOST_PORT >> 8; shm[q->a[1] + 3] = HOST_PORT & 0xff; }
 		if (i >= 0 && shm[q->a[i]] == '/' && shm[q->a[i] + 1] == 'n') q->a[i]++;
 	}
 
