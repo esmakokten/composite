@@ -85,4 +85,14 @@ cp "$B/$NGX/objs/src/core/nginx.o" "$B/nginx_main.o"
 objcopy --redefine-sym main=ngx_main "$B/nginx_main.o"
 OBJS=$(find "$B/$NGX/objs" -name '*.o' ! -path '*/src/core/nginx.o' | sort)
 ld -r -o "$B/nginx_enclave.o" "$B/nginx_main.o" $OBJS --start-group "$B/$OSSL/libssl.a" "$B/$OSSL/libcrypto.a" --end-group
+objcopy --redefine-sym strftime=enc_strftime "$B/nginx_enclave.o" # see enc_libc.c
+
+# musl functions that read the thread pointer (%fs) and that nginx or OpenSSL calls directly. A
+# component has no musl thread block. The five listed are on paths one nginx process never takes
+# (dying, dlopen, fork) or are replaced in enc_libc.c (strerror); a new one stops the build.
+A=$MUSLDIR/lib/libc.a; [ -f "$A" ] || A=$MUSLDIR/obj/lib/libc.a
+FS=$(comm -12 <(nm -u "$B/nginx_enclave.o" | awk '{print $2}' | sort -u) \
+	<(objdump -dr "$A" | awk '/^[0-9a-f]+ <.*>:$/{gsub(/[<>:]/,"",$2); f=$2} /%fs:0x0/{print f}' | sort -u) \
+	| grep -vxE 'abort|raise|dlerror|fork|strerror' || true)
+[ -z "$FS" ] || { echo "thread-pointer users to replace in enc_libc.c:" $FS; rm -f "$B/nginx_enclave.o"; exit 1; }
 size "$B/nginx_enclave.o" | tail -1

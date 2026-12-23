@@ -6,6 +6,7 @@
  */
 #include <errno.h>
 #include <stdio.h>
+#include <locale.h>
 #include <string.h>
 #include <sys/syscall.h>
 #include <sys/time.h>
@@ -107,3 +108,16 @@ enc_libc_init(void)
 
 /* No auxiliary vector in a component: every query answers "absent". */
 unsigned long getauxval(unsigned long item) { return 0; }
+
+/*
+ * strftime takes its locale from the thread block. mk-nginx.sh renames nginx's calls to this one,
+ * which names the C locale (musl's own strftime.o defines both, so it cannot be overridden).
+ */
+extern const struct __locale_struct __c_locale; /* musl, src/locale/c_locale.c */
+size_t strftime_l(char *restrict s, size_t n, const char *restrict f, const struct tm *restrict tm, locale_t loc);
+
+size_t
+enc_strftime(char *restrict s, size_t n, const char *restrict f, const struct tm *restrict tm)
+{
+	return strftime_l(s, n, f, tm, (locale_t)&__c_locale);
+}

@@ -3,3 +3,4 @@ enc_files.c
 check/hostrun
 check/iago
 check/run/
+enc_files.tmp

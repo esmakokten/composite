@@ -17,4 +17,7 @@ cd "$(dirname "$0")"
 	printf "$tab"
 	echo '};'
 	echo "const int enc_nfiles = $i;"
-} > enc_files.c
+} > enc_files.tmp
+# only when it differs: the Makefile runs this each time it is read, and a new date on the file would
+# make its dependency file stale and restart make without end
+if cmp -s enc_files.tmp enc_files.c; then rm enc_files.tmp; else mv enc_files.tmp enc_files.c; fi

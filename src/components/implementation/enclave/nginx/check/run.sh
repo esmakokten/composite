@@ -18,15 +18,11 @@ gcc $F -c -o "$R/iago.o" iago.c
 
 gcc $F -c -o "$R/hostrun.o" hostrun.c
 ld -static -o hostrun "$R"/{hostrun,enclave,enc_sys,enc_libc,enc_files}.o "$N/build/nginx_enclave.o" --start-group "$A" "$(gcc -print-libgcc-file-name)" --end-group
-echo "thread-pointer (%fs) users left in the binary:"
-objdump -d hostrun | awk '/^[0-9a-f]+ <.*>:$/{f=$2} /%fs:/{print "   " f}' | sort | uniq -c
 
-
-# the binary is static, so a user-namespace chroot gives it the enclave's fixed /nginx prefix
-# without root; the network stays the host's loopback, port 8443
-rm -rf "$R/root"; mkdir -p "$R/root/nginx/html" "$R/root/nginx/logs"; cp hostrun "$R/root/"
+# hostrun drops the leading slash of /nginx/... paths, so its working directory stands for /
+rm -rf "$R/root"; mkdir -p "$R/root/nginx/html" "$R/root/nginx/logs"; 
 for s in 1 4 16 64; do head -c $((s * 1024)) /dev/urandom > "$R/root/nginx/html/${s}k.bin"; done
-unshare -Ur chroot "$R/root" /hostrun > "$R/serve.txt" 2>&1 & P=$!
+(cd "$R/root" && exec "$D/hostrun") > "$R/serve.txt" 2>&1 & P=$!
 trap 'kill $P 2>/dev/null || true' EXIT
 for i in $(seq 50); do ss -ltn | grep -q '127.0.0.1:8443 ' && break; kill -0 $P 2>/dev/null || break; sleep 0.1; done
 fail=0

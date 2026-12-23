@@ -5,19 +5,35 @@
  * calls, libc and thread-pointer faults, stack and heap sizes. Freestanding: the only libc in
  * the binary is the enclave's, so this file makes its own system calls.
  *
- * Paths: run under a mount namespace or with /nginx/html and /nginx/logs present (run.sh).
+ * Run it in a directory that has nginx/html and nginx/logs (run.sh).
  */
 extern unsigned long enclave_op(unsigned long op, unsigned long a, unsigned long b, unsigned long c);
 extern void enc_host_attach(void *buf, unsigned long len);
 
+static unsigned char shm[2 << 20] __attribute__((aligned(4096)));
+
+static long enc_errand(long op, long a, long b, long c);
+#include "enclave_proxy.h"
+
+/*
+ * The enclave's paths are fixed at /nginx/...; here they are made relative to the working directory
+ * by dropping the leading slash, so the check needs neither root nor a chroot. This side of the
+ * boundary is Linux's: it may do anything to a request.
+ */
 static long
 enc_errand(long op, long a, long b, long c)
 {
-	return (long)enclave_op((unsigned long)op, (unsigned long)a, (unsigned long)b, (unsigned long)c);
-}
-#include "enclave_proxy.h"
+	struct enc_nreq *q = (struct enc_nreq *)shm;
+	long r = (long)enclave_op((unsigned long)op, (unsigned long)a, (unsigned long)b, (unsigned long)c);
 
-static unsigned char shm[2 << 20] __attribute__((aligned(4096)));
+	if (r == ENC_SYSCALL) {
+		int i = q->nr == 257 || q->nr == 262 /* openat, newfstatat */ ? 1 : q->nr == 83 || q->nr == 87 /* mkdir, unlink */ ? 0 : -1;
+
+		if (i >= 0 && shm[q->a[i]] == '/' && shm[q->a[i] + 1] == 'n') q->a[i]++;
+	}
+
+	return r;
+}
 
 long cos_syscall_handler(int nr, long a, long b, long c, long d, long e, long f, long g);
 long __attribute__((regparm(1)))
