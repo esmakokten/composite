@@ -1,0 +1,62 @@
+# The guest image is not tracked: build it from cos-vmimg (make image / make install RECIPE=enclave-share KVER=5.15.107).
+[system]
+description = "nginx as an enclave (w12): guest vmcall slot 0 -> pong (the crossing's anchor), slot 4 -> enclave (all of nginx in a component; the guest performs its system calls)"
+# Guest issues vmcall(fn=0, a0, a1) → kernel dispatches to pong server via sinv_call(thd_curr)
+# Server executes on thd_curr, sret → sret_ret detects THD_TYPE_VM → vmx_resume
+
+[[components]]
+name = "booter"
+img  = "no_interface.llbooter"
+implements = [{interface = "init"}, {interface = "addr"}]
+deps = [{srv = "kernel", interface = "init", variant = "kernel"}]
+constructor = "kernel"
+
+[[components]]
+name = "capmgr"
+img  = "capmgr.simple"
+deps = [{srv = "booter", interface = "init"}, {srv = "booter", interface = "addr"}]
+implements = [{interface = "capmgr"}, {interface = "init"}, {interface = "memmgr"}, {interface = "capmgr_create"}, {interface = "contigmem"}]
+constructor = "booter"
+baseaddr = "0x1000000"
+
+[[components]]
+name = "sched"
+img  = "sched.pfprr_quantum_static"
+deps = [{srv = "capmgr", interface = "init"}, {srv = "capmgr", interface = "capmgr"}, {srv = "capmgr", interface = "memmgr"}]
+implements = [{interface = "sched"}, {interface = "syncipc"}, {interface = "init"}]
+constructor = "booter"
+baseaddr = "0x1600000"
+
+[[components]]
+name = "pong"
+img  = "pong.pingpong"
+deps = [{srv = "sched", interface = "init"}, {srv = "sched", interface = "sched"}, {srv = "capmgr", interface = "capmgr"}, {srv = "capmgr", interface = "memmgr"}]
+implements = [{interface = "pong"}]
+constructor = "booter"
+baseaddr = "0x3000000"
+
+[[components]]
+name = "enclave"
+img  = "enclave.nginx"
+deps = [{srv = "sched", interface = "init"}, {srv = "sched", interface = "sched"}, {srv = "capmgr", interface = "capmgr"}, {srv = "capmgr", interface = "memmgr"}]
+implements = [{interface = "enclave"}]
+constructor = "booter"
+baseaddr = "0x3400000"
+
+[[components]]
+name = "vmm"
+img  = "simple_vmm.vmm"
+deps = [
+  {srv = "sched",   interface = "sched"},
+  {srv = "sched",   interface = "init"},
+  {srv = "capmgr",  interface = "capmgr"},
+  {srv = "capmgr",  interface = "memmgr"},
+  {srv = "capmgr",  interface = "contigmem"},
+  {srv = "pong",    interface = "pong"},
+  {srv = "enclave", interface = "enclave"},
+]
+implements = []
+constructor = "booter"
+baseaddr = "0x2000000"
+# the enclave-share recipe of cos-vmimg (branch w12/enclave-image), installed with INSTALL_NAMED=1
+constants = [{variable = "VM_GUEST_IMAGE", value = "\"guest/vmlinux-enclave-share-5.15.107.img\""}]

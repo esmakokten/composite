@@ -1,0 +1,16 @@
+recipe:      enclave-nginx
+description: nginx in an enclave component against stock nginx in the guest
+kernel:      5.15.107 (unmodified upstream)
+busybox:     1.37.0
+programs:    encnginx.c tlsbench.c filecheck.c
+modules:     errandbuf.c
+init:        run_enclave_nginx.sh
+fragment:    none
+libs:        bearssl openssl nginx errand-provider
+overlay:     enclave-nginx
+config:      sha256:6d5ec159981d8120
+initramfs:   sha256:3f7fe67e1cdacf9f
+image:       sha256:ab0b48269bd6b8cf
+image-bytes: 15200256
+overlay:     w5/phase2-nginx-8-gee6e55b
+built:       2026-12-23T15:11:02Z

@@ -1,0 +1,192 @@
+# R740, 2026-12-23. Two boots of the guest image; result lines of the serial logs, unedited.
+# ENCNULL is the errand alone. stock = ordinary nginx, host = the enclave's code in a guest process, enclave = in the component.
+
+## boot 1
+ENCNULL n 10000 p50 906 p99 908 min 902 max 5430 cycles
+ENCSTATS started bounced 31 inside 213 refused 0 (last 0) rejected 0 (last 0) brk 864 KB map 236 KB peak 236 KB
+FILECHECK port 8443 /1k.bin: 200 of 200 identical PASS
+FILECHECK port 8443 /4k.bin: 200 of 200 identical PASS
+FILECHECK port 8443 /16k.bin: 200 of 200 identical PASS
+FILECHECK port 8443 /64k.bin: 200 of 200 identical PASS
+ENCSTATS correct bounced 7699 inside 1917 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KBclocksource: Switched to clocksource tsc
+ENCSTATS before-4k bounced 7699 inside 1917 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=keepalive: p50 51.9 us, p99 54.5 us, min 46.9 us, max 137.9 us, 18429 req/s, 0.054 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+ENCSTATS after-4k bounced 15716 inside 3942 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+ENCSTATS before-64k bounced 15716 inside 3942 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+TLSBENCH path=/64k.bin size=65536 reqs=1000 done=1000 bad=0 conns=1 mode=keepalive: p50 177.3 us, p99 178.5 us, min 151.1 us, max 282.9 us, 5644 req/s, 0.177 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+ENCSTATS after-64k bounced 28733 inside 5967 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+--- TABLE round=1 arm=stock size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 41.6 us, p99 43.0 us, min 38.6 us, max 262.1 us, 23051 req/s, 0.434 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=enclave size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 49.3 us, p99 50.7 us, min 44.5 us, max 6020.4 us, 19328 req/s, 0.517 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=stock size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.3 us, p99 45.7 us, min 40.9 us, max 261.9 us, 21742 req/s, 0.460 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.9 us, p99 53.5 us, min 47.1 us, max 297.1 us, 18635 req/s, 0.537 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=stock size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 70.7 us, p99 72.3 us, min 64.2 us, max 292.0 us, 13829 req/s, 0.723 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=enclave size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 80.6 us, p99 82.1 us, min 75.6 us, max 6138.8 us, 12066 req/s, 0.829 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=stock size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 160.5 us, p99 162.2 us, min 129.5 us, max 391.5 us, 6184 req/s, 1.617 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 177.9 us, p99 180.1 us, min 151.2 us, max 6236.6 us, 5534 req/s, 1.807 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=stock handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1511.2 us, p99 1520.8 us, min 1504.7 us, max 1932.2 us, 633 req/s, 1.579 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+--- TABLE round=1 arm=enclave handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1621.7 us, p99 1629.8 us, min 1613.8 us, max 2041.9 us, 590 req/s, 1.695 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+--- TABLE round=2 arm=stock size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 41.6 us, p99 42.7 us, min 38.3 us, max 258.8 us, 23128 req/s, 0.432 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=enclave size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 49.3 us, p99 50.7 us, min 44.3 us, max 6104.7 us, 19350 req/s, 0.517 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=stock size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.3 us, p99 45.7 us, min 40.9 us, max 262.0 us, 21733 req/s, 0.460 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.9 us, p99 53.6 us, min 47.0 us, max 6107.6 us, 18417 req/s, 0.543 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=stock size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 70.9 us, p99 72.4 us, min 64.0 us, max 292.3 us, 13805 req/s, 0.724 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=enclave size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 80.5 us, p99 82.2 us, min 75.1 us, max 331.0 us, 12155 req/s, 0.823 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=stock size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 161.4 us, p99 163.3 us, min 129.4 us, max 391.9 us, 6152 req/s, 1.626 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 178.0 us, p99 180.4 us, min 150.5 us, max 6235.3 us, 5532 req/s, 1.808 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=stock handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1510.5 us, p99 1517.8 us, min 1503.9 us, max 1929.9 us, 634 req/s, 1.578 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+--- TABLE round=2 arm=enclave handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1620.3 us, p99 1627.1 us, min 1613.6 us, max 2045.6 us, 591 req/s, 1.693 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+ENCSTATS end bounced 839661 inside 221535 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+=== SHARE: does Linux still run others while nginx waits, and nginx while others run?
+SHARE: hog finished beside the idle enclave
+
+## boot 2
+ENCNULL n 10000 p50 880 p99 908 min 876 max 38040 cycles
+ENCSTATS started bounced 31 inside 213 refused 0 (last 0) rejected 0 (last 0) brk 864 KB map 236 KB peak 236 KB
+FILECHECK port 8443 /1k.bin: 200 of 200 identical PASSclocksource: Switched to clocksource tsc
+FILECHECK port 8443 /4k.bin: 200 of 200 identical PASS
+FILECHECK port 8443 /16k.bin: 200 of 200 identical PASS
+FILECHECK port 8443 /64k.bin: 200 of 200 identical PASS
+ENCSTATS correct bounced 7699 inside 1917 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+ENCSTATS before-4k bounced 7699 inside 1917 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=keepalive: p50 51.6 us, p99 53.8 us, min 46.6 us, max 137.7 us, 18523 req/s, 0.054 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+ENCSTATS after-4k bounced 15716 inside 3942 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+ENCSTATS before-64k bounced 15716 inside 3942 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+TLSBENCH path=/64k.bin size=65536 reqs=1000 done=1000 bad=0 conns=1 mode=keepalive: p50 177.1 us, p99 178.4 us, min 150.6 us, max 284.6 us, 5649 req/s, 0.177 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+ENCSTATS after-64k bounced 28733 inside 5967 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+--- TABLE round=1 arm=stock size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 41.6 us, p99 43.0 us, min 38.6 us, max 265.8 us, 23051 req/s, 0.434 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=host size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 46.4 us, p99 47.8 us, min 43.1 us, max 302.9 us, 20723 req/s, 0.483 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=enclave size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 49.2 us, p99 50.8 us, min 44.8 us, max 6018.6 us, 19376 req/s, 0.516 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=stock size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.2 us, p99 45.6 us, min 40.5 us, max 262.4 us, 21793 req/s, 0.459 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=host size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 49.1 us, p99 50.5 us, min 45.6 us, max 296.5 us, 19654 req/s, 0.509 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.9 us, p99 53.4 us, min 46.9 us, max 296.4 us, 18620 req/s, 0.537 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=stock size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 70.8 us, p99 72.5 us, min 64.3 us, max 292.7 us, 13808 req/s, 0.724 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=host size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 78.3 us, p99 79.9 us, min 70.9 us, max 327.2 us, 12500 req/s, 0.800 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=enclave size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 80.3 us, p99 82.1 us, min 75.8 us, max 6133.7 us, 12084 req/s, 0.828 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=stock size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 161.4 us, p99 163.3 us, min 130.0 us, max 393.0 us, 6150 req/s, 1.626 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=host size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 176.0 us, p99 177.9 us, min 142.0 us, max 437.1 us, 5633 req/s, 1.775 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 177.1 us, p99 179.0 us, min 150.9 us, max 6236.5 us, 5558 req/s, 1.799 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=1 arm=stock handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1510.9 us, p99 1519.5 us, min 1504.4 us, max 1934.7 us, 633 req/s, 1.579 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+--- TABLE round=1 arm=host handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1606.6 us, p99 1614.4 us, min 1600.0 us, max 2025.8 us, 595 req/s, 1.680 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+--- TABLE round=1 arm=enclave handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1621.0 us, p99 1628.2 us, min 1614.0 us, max 2040.1 us, 590 req/s, 1.694 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+--- TABLE round=2 arm=stock size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 41.7 us, p99 42.9 us, min 38.4 us, max 258.8 us, 23039 req/s, 0.434 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=host size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 46.4 us, p99 47.7 us, min 43.0 us, max 289.2 us, 20740 req/s, 0.482 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=enclave size=1k
+TLSBENCH path=/1k.bin size=1024 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 49.4 us, p99 50.8 us, min 44.5 us, max 6103.2 us, 19320 req/s, 0.518 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=stock size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.3 us, p99 45.6 us, min 40.8 us, max 262.0 us, 21774 req/s, 0.459 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=host size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 49.0 us, p99 50.5 us, min 45.4 us, max 295.8 us, 19697 req/s, 0.508 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.8 us, p99 53.4 us, min 46.8 us, max 6109.8 us, 18446 req/s, 0.542 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=stock size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 71.1 us, p99 72.6 us, min 64.1 us, max 294.6 us, 13770 req/s, 0.726 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=host size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 78.0 us, p99 79.7 us, min 70.7 us, max 327.2 us, 12541 req/s, 0.797 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=enclave size=16k
+TLSBENCH path=/16k.bin size=16384 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 80.6 us, p99 82.1 us, min 75.1 us, max 328.9 us, 12149 req/s, 0.823 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=stock size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 161.0 us, p99 163.0 us, min 129.6 us, max 393.6 us, 6163 req/s, 1.623 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=host size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 176.7 us, p99 178.5 us, min 142.4 us, max 436.7 us, 5614 req/s, 1.781 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 177.1 us, p99 179.0 us, min 150.7 us, max 6236.7 us, 5560 req/s, 1.799 s
+TLSBENCH RESULT: PASS (10000/10000 requests ok)
+--- TABLE round=2 arm=stock handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1511.1 us, p99 1517.4 us, min 1504.4 us, max 1932.5 us, 634 req/s, 1.578 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+--- TABLE round=2 arm=host handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1604.8 us, p99 1612.7 us, min 1596.1 us, max 2021.4 us, 596 req/s, 1.678 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+--- TABLE round=2 arm=enclave handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1620.8 us, p99 1628.2 us, min 1613.8 us, max 2049.5 us, 590 req/s, 1.694 s
+TLSBENCH RESULT: PASS (1000/1000 requests ok)
+ENCSTATS end bounced 839661 inside 221535 refused 0 (last 0) rejected 0 (last 0) brk 948 KB map 236 KB peak 236 KB
+=== SHARE: does Linux still run others while nginx waits, and nginx while others run?
+SHARE: hog finished beside the idle enclave
