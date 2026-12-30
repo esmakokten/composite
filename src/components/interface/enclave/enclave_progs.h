@@ -66,9 +66,10 @@ static const char *const enc_row_names[ENC_NPROGS][7] = {
 	{ "null" },
 	{ "getpid" },
 	{ "open", "pread", "pwrite", "mmap", "munmap", "socket", "printf" },
+	{ "null", "getpid", "getppid", "read1", "read1k", "read4k", "read10k" },
 };
-static const long enc_prog_rows[ENC_NPROGS]  = { 1, 1, 7 };
-static const long enc_prog_defn[ENC_NPROGS]  = { 100000, 100000, 10000 };
+static const long enc_prog_rows[ENC_NPROGS]  = { 1, 1, 7, 7 };
+static const long enc_prog_defn[ENC_NPROGS]  = { 100000, 100000, 10000, 10000 };
 /* What sits outside each row's window, printed beside the row. */
 static const char *const enc_row_outside[ENC_NPROGS][7] = {
 	{ "nothing: the guest answers 0 without a call" },
@@ -76,6 +77,7 @@ static const char *const enc_row_outside[ENC_NPROGS][7] = {
 	{ "the close of the fd it returns", "the fd, opened once", "the fd, opened once",
 	  "the munmap of the region", "the mmap of the region", "the close of the socket",
 	  "the /dev/null fd, opened once" },
+	{ "-", "-", "-", "the fd", "the fd", "the fd", "the fd" },
 };
 
 static struct enc_result enc_res;
@@ -192,6 +194,36 @@ enc_p2(long n)
 	if (nfd >= 0) ENC_SYS1(ENC_NR_close, nfd);
 }
 
+static void
+enc_p3(long n)
+{
+	static const long len[4] = { 1, 1024, 4096, 10240 };
+	long i, k, r, fd;
+
+	enc_strput(ENC_PATH_OFF, "/tmp/bounce.txt");
+	fd = ENC_SYS2(ENC_NR_open, ENC_ARG(ENC_PATH_OFF), ENC_O_RDONLY);
+	enc_check(-1, fd, fd >= 0);
+	for (i = 0; i < n; i++) {
+		ENC_TIMED(r, ENC_SYS0(ENC_NR_NULL));
+		enc_check(0, r, r == 0);
+	}
+	for (i = 0; i < n; i++) {
+		ENC_TIMED(r, ENC_SYS0(ENC_NR_getpid));
+		enc_check(1, r, r > 0);
+	}
+	for (i = 0; i < n; i++) {
+		ENC_TIMED(r, ENC_SYS0(ENC_NR_getppid));
+		enc_check(2, r, r > 0);
+	}
+	for (k = 0; k < 4; k++) {
+		for (i = 0; i < n; i++) {
+			ENC_TIMED(r, ENC_SYS4(ENC_NR_pread64, fd, ENC_ARG(ENC_IO_OFF), len[k], 0));
+			enc_check(3 + k, r, r == len[k]);
+		}
+	}
+	if (fd >= 0) ENC_SYS1(ENC_NR_close, fd);
+}
+
 /* Run program `prog` with n calls per row (0: the default); the samples go to enc_samples in
  * row order. Returns 0, or ENC_EINVAL for a bad program or a run that would not fit. */
 static long
@@ -213,6 +245,7 @@ enc_prog_run(long prog, long n)
 	case ENC_PROG_P0: enc_p0(n); break;
 	case ENC_PROG_P1: enc_p1(n); break;
 	case ENC_PROG_P2: enc_p2(n); break;
+	case ENC_PROG_P3: enc_p3(n); break;
 	}
 	enc_res.nsamples = (long)enc_nsamp;
 

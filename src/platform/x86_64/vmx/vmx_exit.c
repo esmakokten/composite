@@ -11,6 +11,58 @@
 #include <vmx_vmcs.h>
 #include <vmx_exit.h>
 #include <inv.h>
+#include <vmx_flush.h>
+
+/* Flushing on the errand path (vmx_flush.h) */
+unsigned long vmx_flush_mode, vmx_flush_nibpb, vmx_flush_nl1d, vmx_flush_nverw;
+
+static unsigned long
+vmx_flush_support(void)
+{
+	u32_t a = 7, b, c = 0, d;
+
+	__asm__ __volatile__("cpuid" : "+a"(a), "=b"(b), "+c"(c), "=d"(d));
+
+	return ((d >> 26) & 1 ? FLUSH_IBPB : 0) | ((d >> 28) & 1 ? FLUSH_L1D : 0) | ((d >> 10) & 1 ? FLUSH_VERW : 0);
+}
+
+static inline u64_t
+vmx_flush_tsc(void)
+{
+	u32_t a, d;
+
+	__asm__ __volatile__("lfence\n\trdtsc\n\tlfence" : "=a"(a), "=d"(d));
+
+	return ((u64_t)d << 32) | a;
+}
+
+long
+vmx_flush_ctl(unsigned long cmd, unsigned long arg)
+{
+	unsigned long i;
+	u64_t         t;
+
+	switch (cmd) {
+	case FLUSH_CTL_SET:
+		vmx_flush_mode = arg & vmx_flush_support();
+		return vmx_flush_mode;
+	case FLUSH_CTL_SUPPORT:
+		return vmx_flush_support();
+	case FLUSH_CTL_COUNT:
+		return arg == FLUSH_IBPB ? vmx_flush_nibpb : arg == FLUSH_L1D ? vmx_flush_nl1d : vmx_flush_nverw;
+	case FLUSH_CTL_COST:
+		if (!(arg & vmx_flush_support())) return -EINVAL;
+		t = vmx_flush_tsc();
+		for (i = 0; i < 1000; i++) {
+			if (arg == FLUSH_IBPB) vmx_flush_predictors();
+			else if (arg == FLUSH_L1D) vmx_flush_l1d();
+			else vmx_flush_verw();
+		}
+		return (vmx_flush_tsc() - t) / 1000;
+	}
+
+	return -EINVAL;
+}
 
 /* diag counters for the CR3 policy: expect one switch, then only skips */
 static unsigned long cr3pol_switches, cr3pol_skips, cr3pol_errands;
@@ -104,6 +156,8 @@ vmx_ipc_resume(struct thread *thd, struct pt_regs *regs)
 	 * state == VM_THD_STATE_RUNNING assertion.
 	 */
 	thd->vcpu_ctx.state = VM_THD_STATE_RUNNING;
+
+	vmx_flush_on_return();
 
 	/* Restore guest MSRs (no msr_get — host values are in per-CPU cache) */
 
@@ -319,6 +373,13 @@ vmx_vmcall_fast_handler(struct pt_regs *regs)
 
 	sinvc = (struct cap_sinv *)captbl_lkup(curr_ci->captbl, cap);
 	if (unlikely(!sinvc || sinvc->h.type != CAP_SINV)) {
+		/* The benchmark's control call: a slot nothing is installed in. Off the fast path. */
+		if (cap == VM_IPC_SINV_CAP_BASE + FLUSH_CTL_SLOT * captbl_idsize(CAP_SINV)) {
+			regs->ax = (word_t)vmx_flush_ctl(regs->bx, regs->si);
+			thd_curr->vcpu_ctx.state = VM_THD_STATE_RUNNING;
+			vmwrite(GUEST_RIP, regs->r9);
+			return;
+		}
 		printk("cos: vmcall fast: no sinv at cap %lu\n", (unsigned long)cap);
 		regs->ax = (word_t)-EINVAL;
 		vmwrite(GUEST_RIP, regs->r8);
@@ -372,6 +433,7 @@ vmx_vmcall_fast_handler(struct pt_regs *regs)
 			       (unsigned long)thd_curr->vcpu_ctx.vmcs.host_cr3);
 		}
 	}	
+	vmx_flush_on_entry();
 	/* no thread switch → restore_from_vm → sysretq */
 	__asm__ volatile("movq %%rbx, %%rsp; jmpq *%%rcx":
 			 : "a"(ret), "b"(regs),"c"(&restore_from_vm));

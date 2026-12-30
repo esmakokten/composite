@@ -75,6 +75,7 @@ struct enc_resp {
 #define ENC_NR_pwrite64 18
 #define ENC_NR_getpid   39
 #define ENC_NR_socket   41
+#define ENC_NR_getppid  110
 
 static inline unsigned int
 enc_ptr_args(long nr)
@@ -90,7 +91,8 @@ enc_ptr_args(long nr)
 #define ENC_PROG_P0 0 /* null bounce, 1 row, default n 100,000 */
 #define ENC_PROG_P1 1 /* getpid, 1 row, default n 100,000 */
 #define ENC_PROG_P2 2 /* Veil's seven, 7 rows, default n 10,000 */
-#define ENC_NPROGS  3
+#define ENC_PROG_P3 3 /* w13: null, getpid, getppid, pread of 1 B, 1, 4 and 10 KB; default n 10,000 */
+#define ENC_NPROGS  4
 #define ENC_MAX_SAMPLES 100000
 
 struct enc_result {
