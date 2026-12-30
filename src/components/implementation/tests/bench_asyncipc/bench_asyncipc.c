@@ -290,8 +290,7 @@ client(void *d)
 
 	/* one core after the other makes its server thread */
 	stage = 1;
-	/* spin: slm_thd_block asserts (slm.c:244) for a thread bound to an endpoint */
-	while (stage != NUM_CPU) ;
+	while (stage != NUM_CPU) sched_thd_block_timeout(0, time_now() + (1 << 15));
 	for (i = AIPC_XCORE; i < AIPC_NRINGS; i++) {
 		thdid_t t = asyncipc_server(i);
 
