@@ -17,8 +17,27 @@ struct server {
 	asndcap_t           reply; /* AIPC_PAIR: the client's endpoint */
 };
 
-static struct server    servers[AIPC_NMODES];
+static struct server    servers[AIPC_NRINGS];
 static struct aipc_shm *shm;
+
+/* Answer everything in the ring; returns how many. */
+static inline int
+ring_serve(struct aipc_ring *r)
+{
+	unsigned long tail;
+	int           n = 0;
+
+	/* a wake-up is a hint: the ring says whether there is work */
+	for (tail = r->tail; tail != r->head; tail++, n++) {
+		volatile word_t *slot = &r->slot[tail % AIPC_SLOTS];
+
+		*slot = aipc_work(*slot);
+	}
+	if (unlikely(r->stamp)) r->t_out = ps_tsc();
+	if (likely(n)) r->tail = tail;
+
+	return n;
+}
 
 static void
 server_loop(void *d)
@@ -27,24 +46,16 @@ server_loop(void *d)
 	struct aipc_ring *r = &shm->ring[s->mode];
 
 	while (1) {
-		unsigned long tail;
-		int           rcvd, n = 0;
+		int rcvd, n;
 
 		cos_rcv(s->aep.rcv, RCV_ALL_PENDING, &rcvd);
 		if (unlikely(r->stamp)) r->t_in = ps_tsc();
 
-		/* a wake-up is a hint: the ring says whether there is work */
-		for (tail = r->tail; tail != r->head; tail++, n++) {
-			volatile word_t *slot = &r->slot[tail % AIPC_SLOTS];
-
-			*slot = aipc_work(*slot);
-		}
-		r->tail = tail;
+		n = ring_serve(r);
 		r->wakeups++;
 		if (unlikely(n == 0)) r->empty++;
 
-		if (unlikely(r->stamp)) r->t_out = ps_tsc();
-		if (s->mode == AIPC_PAIR && n) cos_asnd(s->reply, 0);
+		if ((s->mode == AIPC_PAIR || r->reply) && n) cos_asnd(s->reply, 0);
 	}
 }
 
@@ -76,10 +87,40 @@ asyncipc_setup(cbuf_t id, compid_t client, thdid_t client_tid)
 	return 0;
 }
 
+int
+asyncipc_setup_core(compid_t client, thdid_t client_tid)
+{
+	int            mode = AIPC_XCORE + cos_cpuid() - 1;
+	struct server *s    = &servers[mode];
+
+	if (cos_cpuid() == 0 || !shm) return -1;
+	s->mode  = mode;
+	s->reply = capmgr_asnd_create(client, client_tid);
+	if (!s->reply) return -2;
+	if (!sched_aep_create(&s->aep, (cos_aepthd_fn_t)server_loop, s, 0, 0, 0, 0)) return -3;
+	if (sched_thd_param_set(s->aep.tid, sched_param_pack(SCHEDP_PRIO, 10))) return -4;
+
+	return 0;
+}
+
+int
+asyncipc_poll(void)
+{
+	struct aipc_ring *r = &shm->ring[AIPC_XCORE + cos_cpuid() - 1];
+
+	while (!r->stop) {
+		if (r->tail == r->head) continue;
+		if (unlikely(r->stamp)) r->t_in = ps_tsc();
+		ring_serve(r);
+	}
+
+	return 0;
+}
+
 thdid_t
 asyncipc_server(int mode)
 {
-	return mode >= 0 && mode < AIPC_NMODES ? servers[mode].aep.tid : 0;
+	return mode >= 0 && mode < AIPC_NRINGS ? servers[mode].aep.tid : 0;
 }
 
 word_t

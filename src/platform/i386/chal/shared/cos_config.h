@@ -17,7 +17,7 @@
 
 #include "cpu_ghz.h"
 
-#define NUM_CPU_KERNEL 1
+#define NUM_CPU_KERNEL 3 /* w14 cross-core: on the R740 core 1 is on the other socket, core 2 on the same one */
 
 #ifndef NUM_CPU
 #define NUM_CPU NUM_CPU_KERNEL
