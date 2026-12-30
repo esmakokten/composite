@@ -45,6 +45,9 @@ thdcap_t  COS_STUB_DECL(capmgr_thd_create_ext)(spdid_t child, thdclosure_index_t
 
 thdcap_t  capmgr_aep_create_ext(spdid_t child, struct cos_aep_info *a, thdclosure_index_t idx, int owntc, cos_channelkey_t key, microsec_t ipiwin, u32_t ipimax, arcvcap_t *extrcv);
 thdcap_t  COS_STUB_DECL(capmgr_aep_create_ext)(spdid_t child, struct cos_aep_info *a, thdclosure_index_t idx, int owntc, cos_channelkey_t key, microsec_t ipiwin, u32_t ipimax, arcvcap_t *extrcv);
+/* w14: a thread in @child bound to a receive endpoint under that of thread @parent. a->rcv is a capability in @child. */
+thdcap_t  capmgr_aep_create_parent(spdid_t child, struct cos_aep_info *a, thdclosure_index_t idx, int owntc, thdid_t parent);
+thdcap_t  COS_STUB_DECL(capmgr_aep_create_parent)(spdid_t child, struct cos_aep_info *a, thdclosure_index_t idx, int owntc, thdid_t parent);
 
 arcvcap_t capmgr_rcv_create(thdclosure_index_t idx, int flags, asndcap_t *asnd, thdcap_t *thdcap, thdid_t *tid);
 arcvcap_t COS_STUB_DECL(capmgr_rcv_create)(thdclosure_index_t idx, int flags, asndcap_t *asnd, thdcap_t *thdcap, thdid_t *tid);

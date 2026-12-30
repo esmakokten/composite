@@ -21,6 +21,7 @@ struct cm_rcv {
 	struct crt_rcv  rcv;
 	struct cm_comp *sched;
 	arcvcap_t       aliased_cap;
+	thdid_t         tid;		/* the bound thread, for lookups by capmgr_asnd_create (w14) */
 };
 
 struct cm_comp {
@@ -1107,7 +1108,92 @@ capmgr_vm_sinv_install(compid_t vm_comp_id, capid_t sinv_cap, capid_t slot)
 
 thdcap_t  capmgr_aep_create_thunk(struct cos_aep_info *a, thdclosure_index_t idx, int owntc, cos_channelkey_t key, microsec_t ipiwin, u32_t ipimax) { BUG(); return 0; }
 thdcap_t  capmgr_aep_create_ext(spdid_t child, struct cos_aep_info *a, thdclosure_index_t idx, int owntc, cos_channelkey_t key, microsec_t ipiwin, u32_t ipimax, arcvcap_t *extrcv) { BUG(); return 0; }
-asndcap_t capmgr_asnd_create(spdid_t child, thdid_t t) { BUG(); return 0; }
+
+/* The receive endpoint bound to thread @tid, or NULL. Slow path only. */
+static struct cm_rcv *
+cm_rcv_find(thdid_t tid)
+{
+	int i;
+
+	for (i = 1; i < MAX_NUM_THREADS; i++) {
+		struct cm_rcv *r = ss_rcv_get(i);
+
+		if (r && r->tid == tid) return r;
+	}
+
+	return NULL;
+}
+
+/**
+ * Create a thread in @child bound to a receive endpoint. Called by the
+ * scheduler of @child (w14, prototype).
+ *
+ * - @parent_tid: thread id whose endpoint is the *parent* of the new one, or 0 for
+ *   the scheduler's. The kernel switches to the parent's thread when the new
+ *   thread blocks in a receive.
+ * - @owntc: 0 = bind to the parent's tcap, so a send always switches to the
+ *   receiver. 1 = a tcap of its own at the lowest priority, so a send from any
+ *   other thread of this scheduler never switches.
+ * - @a: thd, tc are capabilities in the scheduler; rcv is one in @child.
+ *
+ * Any thread may be named as the parent: there is no policy here.
+ */
+thdcap_t
+capmgr_aep_create_parent(spdid_t child, struct cos_aep_info *a, thdclosure_index_t idx, int owntc, thdid_t parent_tid)
+{
+	compid_t schedid = (compid_t)cos_inv_token();
+	struct cm_comp *s = ss_comp_get(schedid), *c = ss_comp_get(child);
+	struct cos_compinfo *ci = cos_compinfo_get(cos_defcompinfo_curr_get());
+	struct crt_rcv_resources sres = { 0 }, cres = { 0 };
+	struct cm_rcv *r, *sched, *parent;
+
+	memset(a, 0, sizeof(*a));
+	if (!s || !c || schedid != capmgr_comp_sched_get(child)) return 0;
+	sched  = s->sched_rcv[cos_cpuid()];
+	parent = parent_tid ? cm_rcv_find(parent_tid) : sched;
+	if (!sched || !parent) return 0;
+
+	r = ss_rcv_alloc();
+	if (!r) return 0;
+	if (crt_rcv_create_in(&r->rcv, &c->comp, &parent->rcv, idx, owntc ? 0 : CRT_RCV_TCAP_SHARE)) {
+		ss_rcv_free(r);
+		return 0;
+	}
+	r->sched = s;
+	r->tid   = cos_introspect(ci, r->rcv.aep->thd, THD_GET_TID);
+	if (owntc && cos_tcap_transfer(r->rcv.aep->rcv, sched->rcv.aep->tc, TCAP_RES_INF, TCAP_PRIO_MIN)) BUG();
+
+	/* the scheduler dispatches the thread; the child receives on the endpoint */
+	if (crt_rcv_alias_in(&r->rcv, &s->comp, &sres, CRT_RCV_ALIAS_THD | CRT_RCV_ALIAS_TCAP)) BUG();
+	if (crt_rcv_alias_in(&r->rcv, &c->comp, &cres, CRT_RCV_ALIAS_RCV)) BUG();
+	r->aliased_cap = cres.rcv;
+	ss_rcv_activate(r);
+
+	a->thd  = sres.thd;
+	a->tc   = sres.tc;
+	a->tid  = r->tid;
+	a->rcv  = cres.rcv;
+
+	return a->thd;
+}
+
+/**
+ * Give the calling component a send endpoint to thread @t of @child. Any
+ * component may ask for any endpoint: there is no policy here (w14, prototype).
+ */
+asndcap_t
+capmgr_asnd_create(spdid_t child, thdid_t t)
+{
+	struct cm_comp *caller = ss_comp_get((compid_t)cos_inv_token());
+	struct cm_comp *c      = ss_comp_get(child);
+	struct cm_rcv  *r      = cm_rcv_find(t);
+	struct cm_asnd *s;
+
+	if (!caller || !c || !r || r->rcv.c != &c->comp) return 0;
+	s = cm_asnd_alloc_in(&caller->comp, &r->rcv);
+
+	return s ? s->aliased_cap : 0;
+}
 asndcap_t capmgr_asnd_rcv_create(arcvcap_t rcv) { BUG(); return 0; }
 asndcap_t capmgr_asnd_key_create(cos_channelkey_t key) { BUG(); return 0; }
 

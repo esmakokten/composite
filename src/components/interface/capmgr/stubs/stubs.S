@@ -14,6 +14,7 @@ cos_asm_stub_indirect(capmgr_thd_create_ext)
 cos_asm_stub_indirect(capmgr_initaep_create)
 cos_asm_stub_indirect(capmgr_aep_create_thunk)
 cos_asm_stub_indirect(capmgr_aep_create_ext)
+cos_asm_stub_indirect(capmgr_aep_create_parent)
 
 cos_asm_stub_indirect(capmgr_rcv_create)
 

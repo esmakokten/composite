@@ -543,7 +543,29 @@ syncipc_reply_wait(int ipc_ep, word_t arg0, word_t arg1, word_t *ret0, word_t *r
 thdid_t
 sched_aep_create_closure(thdclosure_index_t id, int owntc, cos_channelkey_t key, microsec_t ipiwin, u32_t ipimax, arcvcap_t *rcv)
 {
-	return -1;
+	struct slm_thd           *current = slm_thd_current(), *thd;
+	struct slm_thd_container *t;
+	struct cos_aep_info       aep;
+	thdcap_t                  cap;
+	thdid_t                   tid;
+
+	/* w14: @key is the thread whose endpoint is the parent, see capmgr_aep_create_parent */
+	*rcv = 0;
+	if (!capmgr_aep_create_parent(cos_inv_token(), &aep, id, owntc, key)) return 0;
+	*rcv = aep.rcv;
+	t = slm_thd_mem_alloc(aep.thd, aep.tid, &cap, &tid);
+	if (!t) return 0;
+	thd = slm_thd_from_container(t);
+
+	slm_cs_enter(current, SLM_CS_NONE);
+	if (slm_thd_init(thd, cap, tid)) {
+		slm_cs_exit(NULL, SLM_CS_NONE);
+		return 0;
+	}
+	slm_thd_mem_activate(t);
+	slm_cs_exit(NULL, SLM_CS_NONE);
+
+	return tid;
 }
 
 unsigned long

@@ -128,15 +128,27 @@ COS_SERVER_3RET_STUB(thdcap_t, capmgr_aep_create_thunk)
 	return thd;
 }
 
+COS_SERVER_3RET_STUB(thdcap_t, capmgr_aep_create_parent)
+{
+	struct cos_aep_info aep = { 0 };
+	thdcap_t ret;
+
+	ret = capmgr_aep_create_parent(p0, &aep, p1, p2, p3);
+	*r1 = aep.tid;
+	*r2 = (aep.rcv << 32) | aep.tc;
+
+	return ret;
+}
+
 COS_SERVER_3RET_STUB(thdcap_t, capmgr_aep_create_ext)
 {
 	struct cos_aep_info aep;
 	spdid_t child = p0 >> 16;
-	thdclosure_index_t idx = ((p0 << 16) >> 16);
+	thdclosure_index_t idx = p0 & 0xFFFF;
 	int owntc = p1;
 	cos_channelkey_t key = p2 >> 16;
 	microsec_t ipiwin = p3;
-	u32_t ipimax = ((p2 << 16) >> 16);
+	u32_t ipimax = p2 & 0xFFFF;
 	arcvcap_t extrcv = 0;
 	thdcap_t ret;
 

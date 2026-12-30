@@ -147,10 +147,26 @@ COS_CLIENT_STUB(thdcap_t, capmgr_aep_create_ext, spdid_t child, struct cos_aep_i
 	aep->fn   = NULL;
 	aep->data = NULL;
 	aep->thd  = thd;
-	aep->tid  = (drcvtidret << 16) >> 16;
+	aep->tid  = drcvtidret & 0xFFFF;
 	aep->rcv  = tcrcvret >> 16;
-	aep->tc   = (tcrcvret << 16) >> 16;
+	aep->tc   = tcrcvret & 0xFFFF;
 	*extrcv   = drcvtidret >> 16;
+
+	return thd;
+}
+
+COS_CLIENT_STUB(thdcap_t, capmgr_aep_create_parent, spdid_t child, struct cos_aep_info *aep, thdclosure_index_t idx, int owntc, thdid_t parent)
+{
+	COS_CLIENT_INVCAP;
+	word_t tid = 0, rcvtc = 0;
+	thdcap_t thd;
+
+	thd = cos_sinv_2rets(uc, child, idx, owntc, parent, &tid, &rcvtc);
+	memset(aep, 0, sizeof(*aep));
+	aep->thd = thd;
+	aep->tid = tid;
+	aep->rcv = rcvtc >> 32;
+	aep->tc  = rcvtc & 0xFFFFFFFF;
 
 	return thd;
 }

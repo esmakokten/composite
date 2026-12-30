@@ -135,7 +135,8 @@ struct crt_thd_resources {
 };
 
 typedef enum {
-	CRT_RCV_TCAP_INHERIT = 1 /* should the rcv inherit/use the tcap from its scheduler? */
+	CRT_RCV_TCAP_INHERIT = 1, /* should the rcv inherit/use the tcap from its scheduler? NOT honoured, see SHARE */
+	CRT_RCV_TCAP_SHARE   = 2  /* bind the rcv to the parent endpoint's own tcap (w14) */
 } crt_rcv_flags_t;
 
 struct crt_rcv {

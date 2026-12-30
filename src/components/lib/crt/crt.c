@@ -1014,7 +1014,7 @@ crt_rcv_create_in(struct crt_rcv *r, struct crt_comp *c, struct crt_rcv *sched, 
 	assert(thdcap);
 
 	/* Allocate the necessary kernel resources */
-	tcap   = cos_tcap_alloc(ci);
+	tcap   = (flags & CRT_RCV_TCAP_SHARE) ? sched_aep->tc : cos_tcap_alloc(ci);
 	assert(tcap);
 	rcvcap = cos_arcv_alloc(ci, thdcap, tcap, target_ci->comp_cap, sched_aep->rcv);
 	assert(rcvcap);
