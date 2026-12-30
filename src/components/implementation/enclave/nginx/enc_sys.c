@@ -52,6 +52,21 @@ static unsigned long  t_tsc0, t_khz;
 #define OFF(o) ((long)(ENC_NDATA_OFF + (o)))
 #define ARR(x) (sizeof(x) / sizeof((x)[0]))
 
+/* A buffer of nginx's bytes on its way out of or into the enclave. ENC_NOCOPY is for measuring what
+ * the copy costs (check/variants.sh); it hands Linux the enclave's own pointer. Never in a component. */
+#ifndef ENC_NOCOPY
+#define BUF_PTR        PTR(1)
+#define BUF_ARG(b)     OFF(0)
+#define COPY(to, f, n) memcpy(to, f, n)
+#else
+#ifndef ENC_HOST
+#error "ENC_NOCOPY is a measurement variant"
+#endif
+#define BUF_PTR        0
+#define BUF_ARG(b)     ((long)(b))
+#define COPY(to, f, n) ((void)0)
+#endif
+
 /* ------------------------------------------------------------------ inside: memory */
 
 /* musl's malloc grows brk and maps anything over 224 KB; both come from static memory. */
@@ -323,8 +338,8 @@ b_read(long nr, long fd, void *buf, unsigned long n, long pos)
 
 	if (!fd_ok(fd)) return -EBADF;
 	if (n > dat_len) n = dat_len;
-	r = cnt_ok(nr, enc_bounce(nr, PTR(1), fd, OFF(0), (long)n, pos, 0, 0), n);
-	if (r > 0) memcpy(buf, dat, (unsigned long)r);
+	r = cnt_ok(nr, enc_bounce(nr, BUF_PTR, fd, BUF_ARG(buf), (long)n, pos, 0, 0), n);
+	if (r > 0) COPY(buf, dat, (unsigned long)r);
 
 	return r;
 }
@@ -334,9 +349,9 @@ b_write(long nr, long fd, const void *buf, unsigned long n, long pos)
 {
 	if (!fd_ok(fd)) return -EBADF;
 	if (n > dat_len) n = dat_len; /* a short write: the caller continues */
-	memcpy(dat, buf, n);
+	COPY(dat, buf, n);
 
-	return cnt_ok(nr, enc_bounce(nr, PTR(1), fd, OFF(0), (long)n, pos, 0, 0), n);
+	return cnt_ok(nr, enc_bounce(nr, BUF_PTR, fd, BUF_ARG(buf), (long)n, pos, 0, 0), n);
 }
 
 /* readv and writev become one read or write of the gathered bytes. */
@@ -501,8 +516,8 @@ b_recvfrom(long fd, void *buf, unsigned long n, long flags, void *sa)
 	if (!fd_ok(fd)) return -EBADF;
 	if (sa) return -EINVAL; /* datagram sockets are not used */
 	if (n > dat_len) n = dat_len;
-	r = cnt_ok(SYS_recvfrom, enc_bounce(SYS_recvfrom, PTR(1), fd, OFF(0), (long)n, flags & ~MSG_TRUNC, 0, 0), n);
-	if (r > 0) memcpy(buf, dat, (unsigned long)r);
+	r = cnt_ok(SYS_recvfrom, enc_bounce(SYS_recvfrom, BUF_PTR, fd, BUF_ARG(buf), (long)n, flags & ~MSG_TRUNC, 0, 0), n);
+	if (r > 0) COPY(buf, dat, (unsigned long)r);
 
 	return r;
 }
@@ -513,9 +528,9 @@ b_sendto(long fd, const void *buf, unsigned long n, long flags, const void *sa)
 	if (!fd_ok(fd)) return -EBADF;
 	if (sa) return -EINVAL;
 	if (n > dat_len) n = dat_len;
-	memcpy(dat, buf, n);
+	COPY(dat, buf, n);
 
-	return cnt_ok(SYS_sendto, enc_bounce(SYS_sendto, PTR(1), fd, OFF(0), (long)n, flags, 0, 0), n);
+	return cnt_ok(SYS_sendto, enc_bounce(SYS_sendto, BUF_PTR, fd, BUF_ARG(buf), (long)n, flags, 0, 0), n);
 }
 
 static long

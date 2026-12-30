@@ -7,7 +7,11 @@
  *   V_LAYER    enc_sys.c as in the enclave (copies and checks), but enc_bounce makes the call itself:
  *              no request record, no guest loop, no register clearing or stack switch.
  *
- * Calls the enclave answers inside (memory, time, its configuration files) stay inside in both.
+ *   V_HELPER   V_LAYER, but enc_bounce writes the request record and the helper's half reads it, makes the
+ *              call and writes the answer, as the guest process does: still no register clearing or
+ *              stack switch.
+ *
+ * Calls the enclave answers inside (memory, time, its configuration files) stay inside in all three.
  */
 #include <stddef.h>
 #include <string.h>
@@ -47,6 +51,7 @@ call(long nr, long a, long b, long c, long d, long e, long f)
 	return raw(nr, a, b, c, d, e, f);
 }
 
+#ifndef V_HELPER
 long
 enc_bounce(long nr, unsigned long ptrs, long a0, long a1, long a2, long a3, long a4, long a5)
 {
@@ -57,6 +62,52 @@ enc_bounce(long nr, unsigned long ptrs, long a0, long a1, long a2, long a3, long
 
 	return call(nr, a[0], a[1], a[2], a[3], a[4], a[5]);
 }
+#else
+/* enclave_proxy.h's loop body, over call() */
+static void __attribute__((noinline))
+helper(void)
+{
+	volatile struct enc_nreq *q = (volatile struct enc_nreq *)(shm + ENC_REQ_OFF);
+	volatile struct enc_resp *p = (volatile struct enc_resp *)(shm + ENC_RESP_OFF);
+	unsigned long m = q->ptrs;
+	long a[6], ret;
+	int  i, bad = 0;
+
+	for (i = 0; i < 6; i++) {
+		a[i] = q->a[i];
+		if (!(m & (1UL << i))) continue;
+		if ((unsigned long)a[i] >= sizeof(shm)) bad = 1;
+		a[i] += (long)shm;
+	}
+	do {
+		ret = bad ? -14 : call(q->nr, a[0], a[1], a[2], a[3], a[4], a[5]);
+	} while (ret == -4 && q->nr != 232);
+	p->ret = ret;
+	__asm__ __volatile__("" ::: "memory");
+	p->seq = q->seq;
+}
+
+long
+enc_bounce(long nr, unsigned long ptrs, long a0, long a1, long a2, long a3, long a4, long a5)
+{
+	static unsigned long seq;
+	volatile struct enc_nreq *q = (volatile struct enc_nreq *)(shm + ENC_REQ_OFF);
+	volatile struct enc_resp *p = (volatile struct enc_resp *)(shm + ENC_RESP_OFF);
+	unsigned long s = ++seq;
+	long r;
+
+	q->nr = nr;
+	q->a[0] = a0; q->a[1] = a1; q->a[2] = a2; q->a[3] = a3; q->a[4] = a4; q->a[5] = a5;
+	q->ptrs = ptrs;
+	q->seq  = s;
+	enc_st.nbounces++;
+	if (nr >= 0 && nr < ENC_NR_MAX) enc_st.by_nr[nr]++;
+	helper();
+	r = p->ret;
+
+	return p->seq == s ? r : -5;
+}
+#endif
 
 void
 enc_exit(long status)

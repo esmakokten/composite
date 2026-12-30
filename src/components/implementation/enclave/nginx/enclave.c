@@ -211,6 +211,39 @@ op_resume(void)
 	return prog_status;
 }
 
+static inline unsigned long
+tsc(void)
+{
+	unsigned int a, d;
+
+	__asm__ __volatile__("lfence\n\trdtsc" : "=a"(a), "=d"(d));
+
+	return ((unsigned long)d << 32) | a;
+}
+
+static int timing; /* check only: off unless the guest asks */
+
+static long
+op_resume_timed(void)
+{
+	unsigned long t0 = tsc();
+	long          r  = op_resume();
+
+	enc_st.t_cycles += tsc() - t0;
+	enc_st.t_n++;
+
+	return r;
+}
+
+static long
+op_timing(word_t on)
+{
+	enc_st.t_n = enc_st.t_cycles = 0;
+	timing     = on == 1;
+
+	return 0;
+}
+
 static long
 op_stats(word_t off)
 {
@@ -228,12 +261,13 @@ enclave_op(word_t op, word_t a, word_t b, word_t c)
 
 	nerrands++;
 	switch (op) {
-	case ENC_OP_RESUME:   ret = op_resume(); break;
+	case ENC_OP_RESUME:   ret = timing ? op_resume_timed() : op_resume(); break;
 	case ENC_OP_RUN:      ret = op_run(a, b); break;
 	case ENC_OP_INFO_GPA: ret = enc_buf ? (long)buf_gpa : ENC_ENOBUF; break;
 	case ENC_OP_INFO_LEN: ret = enc_buf ? (long)buf_len : ENC_ENOBUF; break;
 	case ENC_OP_COUNTERS: ret = (long)nerrands; break;
 	case ENC_OP_STATS:    ret = op_stats(a); break;
+	case ENC_OP_TIMING:   ret = op_timing(a); break;
 	default:              ret = ENC_EINVAL; break;
 	}
 

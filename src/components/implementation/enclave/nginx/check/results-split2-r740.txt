@@ -1,0 +1,382 @@
+# R740, one boot, 2026-12-29, recipe enclave-split2. The summary (split2.py), then the serial lines it is made from.
+ENCNULL n 10000 p50 888 p99 896 min 884 max 2042 cycles
+timed run ('enclave', '4k') p50 51.6 bad 0
+ENCTIME guest n 80116 errand 462041052 outside 705009118 | enclave n 80116 inside 371459574 cycles
+timed run ('host', '4k') p50 48.7 bad 0
+timed run ('enclave', '4k') p50 51.8 bad 0
+ENCTIME guest n 80116 errand 475778138 outside 707678546 | enclave n 80116 inside 372035602 cycles
+timed run ('host', '4k') p50 48.8 bad 0
+timed run ('enclave', '64k') p50 177.6 bad 0
+ENCTIME guest n 130116 errand 1397239236 outside 2425172678 | enclave n 130116 inside 1232015512 cycles
+timed run ('host', '64k') p50 173.3 bad 0
+timed run ('enclave', '64k') p50 178.0 bad 0
+ENCTIME guest n 130116 errand 1418036984 outside 2424107776 | enclave n 130116 inside 1239431566 cycles
+timed run ('host', '64k') p50 173.1 bad 0
+4k
+  stock         44.4     44.4     44.4     44.4  mean    44.40  step  +0.00 []  p99 47.0 45.7 45.8 45.7 bad 0
+  noavx         44.2     44.3     44.2     44.3  mean    44.25  step  -0.15 [-0.2 -0.1 -0.2 -0.1]  p99 46.5 45.6 45.6 45.7 bad 0
+  settings      44.3     44.2     44.5     44.3  mean    44.33  step  +0.07 [+0.1 -0.1 +0.3 +0.0]  p99 46.4 45.6 45.8 45.6 bad 0
+  opts          43.6     43.7     43.7     43.7  mean    43.68  step  -0.65 [-0.7 -0.5 -0.8 -0.6]  p99 45.7 45.0 44.9 45.0 bad 0
+  optso2        43.4     43.4     43.3     43.5  mean    43.40  step  -0.28 [-0.2 -0.3 -0.4 -0.2]  p99 45.8 44.8 44.8 45.0 bad 0
+  musl          46.1     45.9     45.8     45.9  mean    45.92  step  +2.53 [+2.7 +2.5 +2.5 +2.4]  p99 48.7 47.2 47.2 47.3 bad 0
+  check         46.6     46.4     46.5     46.6  mean    46.52  step  +0.60 [+0.5 +0.5 +0.7 +0.7]  p99 49.1 47.8 47.9 48.0 bad 0
+  copy          47.3     47.0     47.0     47.0  mean    47.08  step  +0.55 [+0.7 +0.6 +0.5 +0.4]  p99 49.5 48.4 48.3 48.3 bad 0
+  helper        47.2     47.0     47.1     47.0  mean    47.08  step  +0.00 [-0.1 +0.0 +0.1 +0.0]  p99 49.6 48.5 48.4 48.5 bad 0
+  host          48.5     48.3     48.3     48.5  mean    48.40  step  +1.32 [+1.3 +1.3 +1.2 +1.5]  p99 51.6 49.6 49.6 49.8 bad 0
+  enclave       51.2     51.2     51.2     51.2  mean    51.20  step  +2.80 [+2.7 +2.9 +2.9 +2.7]  p99 52.7 52.6 52.7 52.5 bad 0
+64k
+  stock        162.4    161.5    161.3    160.5  mean   161.43  step  +0.00 []  p99 164.1 163.3 163.1 162.2 bad 0
+  noavx        161.0    161.6    162.4    162.0  mean   161.75  step  +0.32 [-1.4 +0.1 +1.1 +1.5]  p99 162.8 163.4 164.2 163.8 bad 0
+  settings     162.0    162.9    162.4    162.5  mean   162.45  step  +0.70 [+1.0 +1.3 +0.0 +0.5]  p99 164.1 164.6 164.2 164.4 bad 0
+  opts         160.9    160.9    160.9    160.2  mean   160.72  step  -1.73 [-1.1 -2.0 -1.5 -2.3]  p99 162.7 162.8 162.6 162.0 bad 0
+  optso2       161.2    161.4    158.6    158.2  mean   159.85  step  -0.88 [+0.3 +0.5 -2.3 -2.0]  p99 163.0 163.2 160.3 159.9 bad 0
+  musl         164.8    165.3    164.7    165.1  mean   164.97  step  +5.13 [+3.6 +3.9 +6.1 +6.9]  p99 166.6 167.3 166.8 167.1 bad 0
+  check        167.0    168.4    166.5    167.2  mean   167.28  step  +2.30 [+2.2 +3.1 +1.8 +2.1]  p99 168.7 170.1 168.2 169.1 bad 0
+  copy         170.4    170.2    170.0    170.6  mean   170.30  step  +3.02 [+3.4 +1.8 +3.5 +3.4]  p99 172.3 172.2 171.9 172.7 bad 0
+  helper       170.0    169.7    170.1    170.6  mean   170.10  step  -0.20 [-0.4 -0.5 +0.1 +0.0]  p99 172.0 171.5 172.2 172.4 bad 0
+  host         172.1    172.6    173.6    172.8  mean   172.78  step  +2.68 [+2.1 +2.9 +3.5 +2.2]  p99 174.0 175.0 175.5 174.8 bad 0
+  enclave      176.5    176.7    176.7    176.8  mean   176.68  step  +3.90 [+4.4 +4.1 +3.1 +4.0]  p99 178.4 178.5 178.6 178.8 bad 0
+handshakes
+  stock       1510.0   1517.7  mean  1513.85  step  +0.00 []  p99 1518.5 1524.6 bad 0
+  noavx       1514.8   1511.8  mean  1513.30  step  -0.55 [+4.8 -5.9]  p99 1522.7 1518.3 bad 0
+  settings    1510.5   1510.2  mean  1510.35  step  -2.95 [-4.3 -1.6]  p99 1516.8 1516.7 bad 0
+  opts        1485.6   1486.3  mean  1485.95  step -24.40 [-24.9 -23.9]  p99 1492.5 1493.3 bad 0
+  optso2      1502.8   1503.9  mean  1503.35  step +17.40 [+17.2 +17.6]  p99 1509.8 1510.9 bad 0
+  musl        1543.8   1546.5  mean  1545.15  step +41.80 [+41.0 +42.6]  p99 1550.4 1554.6 bad 0
+  check       1551.9   1556.6  mean  1554.25  step  +9.10 [+8.1 +10.1]  p99 1559.5 1564.0 bad 0
+  copy        1549.8   1550.3  mean  1550.05  step  -4.20 [-2.1 -6.3]  p99 1557.1 1557.7 bad 0
+  helper      1550.8   1550.1  mean  1550.45  step  +0.40 [+1.0 -0.2]  p99 1558.2 1557.6 bad 0
+  host        1553.9   1552.4  mean  1553.15  step  +2.70 [+3.1 +2.3]  p99 1561.1 1559.7 bad 0
+  enclave     1561.1   1562.1  mean  1561.60  step  +8.45 [+7.2 +9.7]  p99 1569.0 1570.6 bad 0
+host inside, cycles per call, 4k [6615, 5075, 5082, 5030, 5102, 5082, 5112, 5078, 5074, 5092, 5090, 5102, 5094, 5077, 5096, 5108, 5074, 5099, 5096]
+host inside, cycles per call, 64k [7197, 10398, 10484, 10497, 10391, 10478, 10488, 10324, 10467, 10388, 10489, 10476, 10383, 10495, 10509, 10327, 10240, 10353, 10457, 10486, 10367, 10521, 10504, 10358, 10497, 10490, 10355, 10471, 10394, 10502, 10504, 10344]
+FILECHECK pass 22 fail 0 | UP 12
+
+ENCNULL n 10000 p50 888 p99 896 min 884 max 2042 cycles
+UP: enclave
+UP: stock
+UP: noavx
+UP: settings
+UP: opts
+UP: optso2
+UP: musl
+UP: check
+UP: copy
+UP: helper
+UP: time
+UP: hostclocksource: Switched to clocksource tsc
+FILECHECK port 443 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 443 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8441 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8441 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8442 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8442 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8445 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8445 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8446 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8446 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8447 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8447 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8448 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8448 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8449 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8449 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8450 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8450 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8444 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8444 /64k.bin: 50 of 50 identical PASS
+FILECHECK port 8443 /4k.bin: 50 of 50 identical PASS
+FILECHECK port 8443 /64k.bin: 50 of 50 identical PASS
+--- TABLE round=1 arm=stock size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.4 us, p99 47.0 us, min 41.1 us, max 265.8 us, 21606 req/s, 0.463 s
+--- TABLE round=1 arm=noavx size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.2 us, p99 46.5 us, min 40.8 us, max 282.8 us, 21693 req/s, 0.461 s
+--- TABLE round=1 arm=settings size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.3 us, p99 46.4 us, min 41.0 us, max 278.6 us, 21647 req/s, 0.462 s
+--- TABLE round=1 arm=opts size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 43.6 us, p99 45.7 us, min 40.3 us, max 274.7 us, 22017 req/s, 0.454 s
+--- TABLE round=1 arm=optso2 size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 43.4 us, p99 45.8 us, min 40.6 us, max 276.1 us, 22092 req/s, 0.453 s
+--- TABLE round=1 arm=musl size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 46.1 us, p99 48.7 us, min 42.7 us, max 309.0 us, 20830 req/s, 0.480 s
+--- TABLE round=1 arm=check size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 46.6 us, p99 49.1 us, min 42.8 us, max 319.1 us, 20622 req/s, 0.485 s
+--- TABLE round=1 arm=copy size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 47.3 us, p99 49.5 us, min 43.5 us, max 315.5 us, 20341 req/s, 0.492 s
+--- TABLE round=1 arm=helper size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 47.2 us, p99 49.6 us, min 43.5 us, max 289.6 us, 20374 req/s, 0.491 s
+--- TABLE round=1 arm=host size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 48.5 us, p99 51.6 us, min 45.1 us, max 279.4 us, 19832 req/s, 0.504 s
+--- TABLE round=1 arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.2 us, p99 52.7 us, min 45.9 us, max 277.1 us, 18904 req/s, 0.529 s
+--- TABLE round=1 arm=stock size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 162.4 us, p99 164.1 us, min 131.2 us, max 398.7 us, 6115 req/s, 1.635 s
+--- TABLE round=1 arm=noavx size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 161.0 us, p99 162.8 us, min 130.0 us, max 394.6 us, 6163 req/s, 1.623 s
+--- TABLE round=1 arm=settings size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 162.0 us, p99 164.1 us, min 130.6 us, max 397.2 us, 6125 req/s, 1.633 s
+--- TABLE round=1 arm=opts size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 160.9 us, p99 162.7 us, min 130.2 us, max 384.2 us, 6169 req/s, 1.621 s
+--- TABLE round=1 arm=optso2 size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 161.2 us, p99 163.0 us, min 130.0 us, max 386.1 us, 6167 req/s, 1.621 s
+--- TABLE round=1 arm=musl size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 164.8 us, p99 166.6 us, min 132.3 us, max 405.1 us, 6025 req/s, 1.660 s
+--- TABLE round=1 arm=check size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 167.0 us, p99 168.7 us, min 135.4 us, max 409.4 us, 5943 req/s, 1.683 s
+--- TABLE round=1 arm=copy size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 170.4 us, p99 172.3 us, min 138.1 us, max 414.0 us, 5824 req/s, 1.717 s
+--- TABLE round=1 arm=helper size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 170.0 us, p99 172.0 us, min 137.6 us, max 412.5 us, 5837 req/s, 1.713 s
+--- TABLE round=1 arm=host size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 172.1 us, p99 174.0 us, min 140.0 us, max 415.0 us, 5766 req/s, 1.734 s
+--- TABLE round=1 arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 176.5 us, p99 178.4 us, min 147.8 us, max 6239.3 us, 5586 req/s, 1.790 s
+--- TABLE round=1 arm=stock handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1510.0 us, p99 1518.5 us, min 1502.7 us, max 1948.4 us, 634 req/s, 1.578 s
+--- TABLE round=1 arm=noavx handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1514.8 us, p99 1522.7 us, min 1507.8 us, max 1939.3 us, 632 req/s, 1.582 s
+--- TABLE round=1 arm=settings handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1510.5 us, p99 1516.8 us, min 1504.0 us, max 1929.0 us, 634 req/s, 1.578 s
+--- TABLE round=1 arm=opts handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1485.6 us, p99 1492.5 us, min 1478.7 us, max 1919.9 us, 644 req/s, 1.552 s
+--- TABLE round=1 arm=optso2 handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1502.8 us, p99 1509.8 us, min 1495.7 us, max 1936.3 us, 637 req/s, 1.569 s
+--- TABLE round=1 arm=musl handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1543.8 us, p99 1550.4 us, min 1536.7 us, max 1989.1 us, 620 req/s, 1.613 s
+--- TABLE round=1 arm=check handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1551.9 us, p99 1559.5 us, min 1545.3 us, max 1996.9 us, 617 req/s, 1.621 s
+--- TABLE round=1 arm=copy handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1549.8 us, p99 1557.1 us, min 1543.7 us, max 1989.4 us, 618 req/s, 1.619 s
+--- TABLE round=1 arm=helper handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1550.8 us, p99 1558.2 us, min 1544.7 us, max 1981.2 us, 617 req/s, 1.620 s
+--- TABLE round=1 arm=host handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1553.9 us, p99 1561.1 us, min 1547.1 us, max 1987.6 us, 616 req/s, 1.624 s
+--- TABLE round=1 arm=enclave handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1561.1 us, p99 1569.0 us, min 1553.3 us, max 2003.6 us, 613 req/s, 1.631 s
+--- TABLE round=2 arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.2 us, p99 52.6 us, min 46.3 us, max 6107.3 us, 18659 req/s, 0.536 s
+--- TABLE round=2 arm=host size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 48.3 us, p99 49.6 us, min 44.4 us, max 275.8 us, 19979 req/s, 0.501 s
+--- TABLE round=2 arm=helper size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 47.0 us, p99 48.5 us, min 43.6 us, max 274.9 us, 20495 req/s, 0.488 s
+--- TABLE round=2 arm=copy size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 47.0 us, p99 48.4 us, min 43.6 us, max 275.1 us, 20519 req/s, 0.487 s
+--- TABLE round=2 arm=check size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 46.4 us, p99 47.8 us, min 42.8 us, max 275.9 us, 20754 req/s, 0.482 s
+--- TABLE round=2 arm=musl size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 45.9 us, p99 47.2 us, min 42.3 us, max 272.0 us, 20978 req/s, 0.477 s
+--- TABLE round=2 arm=optso2 size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 43.4 us, p99 44.8 us, min 40.9 us, max 256.0 us, 22165 req/s, 0.451 s
+--- TABLE round=2 arm=opts size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 43.7 us, p99 45.0 us, min 40.6 us, max 255.3 us, 22034 req/s, 0.454 s
+--- TABLE round=2 arm=settings size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.2 us, p99 45.6 us, min 41.3 us, max 264.2 us, 21766 req/s, 0.459 s
+--- TABLE round=2 arm=noavx size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.3 us, p99 45.6 us, min 41.0 us, max 262.5 us, 21736 req/s, 0.460 s
+--- TABLE round=2 arm=stock size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.4 us, p99 45.7 us, min 41.0 us, max 264.4 us, 21698 req/s, 0.461 s
+--- TABLE round=2 arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 176.7 us, p99 178.5 us, min 147.7 us, max 6231.5 us, 5593 req/s, 1.788 s
+--- TABLE round=2 arm=host size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 172.6 us, p99 175.0 us, min 140.5 us, max 416.1 us, 5746 req/s, 1.740 s
+--- TABLE round=2 arm=helper size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 169.7 us, p99 171.5 us, min 137.6 us, max 412.7 us, 5849 req/s, 1.710 s
+--- TABLE round=2 arm=copy size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 170.2 us, p99 172.2 us, min 138.1 us, max 412.8 us, 5832 req/s, 1.715 s
+--- TABLE round=2 arm=check size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 168.4 us, p99 170.1 us, min 134.9 us, max 409.7 us, 5897 req/s, 1.696 s
+--- TABLE round=2 arm=musl size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 165.3 us, p99 167.3 us, min 132.9 us, max 405.1 us, 6004 req/s, 1.665 s
+--- TABLE round=2 arm=optso2 size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 161.4 us, p99 163.2 us, min 130.1 us, max 389.0 us, 6148 req/s, 1.626 s
+--- TABLE round=2 arm=opts size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 160.9 us, p99 162.8 us, min 129.9 us, max 384.6 us, 6173 req/s, 1.620 s
+--- TABLE round=2 arm=settings size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 162.9 us, p99 164.6 us, min 130.5 us, max 394.2 us, 6098 req/s, 1.640 s
+--- TABLE round=2 arm=noavx size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 161.6 us, p99 163.4 us, min 130.2 us, max 394.0 us, 6139 req/s, 1.629 s
+--- TABLE round=2 arm=stock size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 161.5 us, p99 163.3 us, min 130.5 us, max 394.5 us, 6149 req/s, 1.626 s
+--- TABLE round=2 arm=enclave handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1562.1 us, p99 1570.6 us, min 1555.4 us, max 2003.4 us, 613 req/s, 1.632 s
+--- TABLE round=2 arm=host handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1552.4 us, p99 1559.7 us, min 1544.9 us, max 1991.5 us, 616 req/s, 1.623 s
+--- TABLE round=2 arm=helper handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1550.1 us, p99 1557.6 us, min 1542.3 us, max 1977.3 us, 618 req/s, 1.619 s
+--- TABLE round=2 arm=copy handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1550.3 us, p99 1557.7 us, min 1543.1 us, max 1979.0 us, 617 req/s, 1.620 s
+--- TABLE round=2 arm=check handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1556.6 us, p99 1564.0 us, min 1549.6 us, max 2002.6 us, 615 req/s, 1.626 s
+--- TABLE round=2 arm=musl handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1546.5 us, p99 1554.6 us, min 1539.3 us, max 1990.7 us, 619 req/s, 1.616 s
+--- TABLE round=2 arm=optso2 handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1503.9 us, p99 1510.9 us, min 1496.9 us, max 1941.8 us, 637 req/s, 1.570 s
+--- TABLE round=2 arm=opts handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1486.3 us, p99 1493.3 us, min 1479.0 us, max 1922.8 us, 644 req/s, 1.553 s
+--- TABLE round=2 arm=settings handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1510.2 us, p99 1516.7 us, min 1504.5 us, max 1947.4 us, 634 req/s, 1.578 s
+--- TABLE round=2 arm=noavx handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1511.8 us, p99 1518.3 us, min 1504.7 us, max 1930.3 us, 633 req/s, 1.579 s
+--- TABLE round=2 arm=stock handshakes
+TLSBENCH path=/4k.bin size=4096 reqs=1000 done=1000 bad=0 conns=1 mode=new-handshake: p50 1517.7 us, p99 1524.6 us, min 1511.7 us, max 1939.3 us, 631 req/s, 1.585 s
+--- TABLE round=3 arm=stock size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.4 us, p99 45.8 us, min 40.8 us, max 260.6 us, 21724 req/s, 0.460 s
+--- TABLE round=3 arm=noavx size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.2 us, p99 45.6 us, min 41.2 us, max 262.8 us, 21765 req/s, 0.459 s
+--- TABLE round=3 arm=settings size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.5 us, p99 45.8 us, min 40.8 us, max 262.6 us, 21670 req/s, 0.461 s
+--- TABLE round=3 arm=opts size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 43.7 us, p99 44.9 us, min 40.5 us, max 254.4 us, 22062 req/s, 0.453 s
+--- TABLE round=3 arm=optso2 size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 43.3 us, p99 44.8 us, min 40.7 us, max 255.9 us, 22205 req/s, 0.450 s
+--- TABLE round=3 arm=musl size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 45.8 us, p99 47.2 us, min 42.7 us, max 271.4 us, 21032 req/s, 0.475 s
+--- TABLE round=3 arm=check size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 46.5 us, p99 47.9 us, min 42.6 us, max 276.1 us, 20721 req/s, 0.483 s
+--- TABLE round=3 arm=copy size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 47.0 us, p99 48.3 us, min 43.4 us, max 275.8 us, 20502 req/s, 0.488 s
+--- TABLE round=3 arm=helper size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 47.1 us, p99 48.4 us, min 43.7 us, max 274.6 us, 20492 req/s, 0.488 s
+--- TABLE round=3 arm=host size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 48.3 us, p99 49.6 us, min 44.7 us, max 276.1 us, 19978 req/s, 0.501 s
+--- TABLE round=3 arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.2 us, p99 52.7 us, min 46.2 us, max 6105.8 us, 18685 req/s, 0.535 s
+--- TABLE round=3 arm=stock size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 161.3 us, p99 163.1 us, min 130.8 us, max 393.6 us, 6150 req/s, 1.626 s
+--- TABLE round=3 arm=noavx size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 162.4 us, p99 164.2 us, min 130.9 us, max 394.4 us, 6112 req/s, 1.636 s
+--- TABLE round=3 arm=settings size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 162.4 us, p99 164.2 us, min 130.3 us, max 394.1 us, 6110 req/s, 1.637 s
+--- TABLE round=3 arm=opts size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 160.9 us, p99 162.6 us, min 130.3 us, max 385.8 us, 6175 req/s, 1.619 s
+--- TABLE round=3 arm=optso2 size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 158.6 us, p99 160.3 us, min 129.4 us, max 386.3 us, 6257 req/s, 1.598 s
+--- TABLE round=3 arm=musl size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 164.7 us, p99 166.8 us, min 132.4 us, max 404.0 us, 6023 req/s, 1.660 s
+--- TABLE round=3 arm=check size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 166.5 us, p99 168.2 us, min 133.9 us, max 408.0 us, 5958 req/s, 1.678 s
+--- TABLE round=3 arm=copy size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 170.0 us, p99 171.9 us, min 137.8 us, max 412.8 us, 5836 req/s, 1.713 s
+--- TABLE round=3 arm=helper size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 170.1 us, p99 172.2 us, min 137.1 us, max 413.6 us, 5832 req/s, 1.715 s
+--- TABLE round=3 arm=host size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 173.6 us, p99 175.5 us, min 141.4 us, max 416.9 us, 5715 req/s, 1.750 s
+--- TABLE round=3 arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 176.7 us, p99 178.6 us, min 147.8 us, max 6240.1 us, 5597 req/s, 1.787 s
+--- TABLE round=4 arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.2 us, p99 52.5 us, min 46.0 us, max 6110.5 us, 18690 req/s, 0.535 s
+--- TABLE round=4 arm=host size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 48.5 us, p99 49.8 us, min 45.0 us, max 276.7 us, 19911 req/s, 0.502 s
+--- TABLE round=4 arm=helper size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 47.0 us, p99 48.5 us, min 43.8 us, max 274.7 us, 20497 req/s, 0.488 s
+--- TABLE round=4 arm=copy size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 47.0 us, p99 48.3 us, min 43.3 us, max 275.1 us, 20530 req/s, 0.487 s
+--- TABLE round=4 arm=check size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 46.6 us, p99 48.0 us, min 43.2 us, max 274.9 us, 20694 req/s, 0.483 s
+--- TABLE round=4 arm=musl size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 45.9 us, p99 47.3 us, min 42.5 us, max 272.9 us, 20994 req/s, 0.476 s
+--- TABLE round=4 arm=optso2 size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 43.5 us, p99 45.0 us, min 40.8 us, max 257.7 us, 22117 req/s, 0.452 s
+--- TABLE round=4 arm=opts size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 43.7 us, p99 45.0 us, min 40.3 us, max 254.9 us, 22026 req/s, 0.454 s
+--- TABLE round=4 arm=settings size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.3 us, p99 45.6 us, min 40.9 us, max 262.8 us, 21752 req/s, 0.460 s
+--- TABLE round=4 arm=noavx size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.3 us, p99 45.7 us, min 41.0 us, max 262.8 us, 21744 req/s, 0.460 s
+--- TABLE round=4 arm=stock size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 44.4 us, p99 45.7 us, min 41.1 us, max 261.0 us, 21696 req/s, 0.461 s
+--- TABLE round=4 arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 176.8 us, p99 178.8 us, min 147.3 us, max 6237.4 us, 5569 req/s, 1.796 s
+--- TABLE round=4 arm=host size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 172.8 us, p99 174.8 us, min 140.3 us, max 415.7 us, 5740 req/s, 1.742 s
+--- TABLE round=4 arm=helper size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 170.6 us, p99 172.4 us, min 138.2 us, max 414.4 us, 5820 req/s, 1.718 s
+--- TABLE round=4 arm=copy size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 170.6 us, p99 172.7 us, min 138.3 us, max 413.2 us, 5818 req/s, 1.719 s
+--- TABLE round=4 arm=check size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 167.2 us, p99 169.1 us, min 134.4 us, max 411.2 us, 5939 req/s, 1.684 s
+--- TABLE round=4 arm=musl size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 165.1 us, p99 167.1 us, min 132.3 us, max 403.9 us, 6012 req/s, 1.663 s
+--- TABLE round=4 arm=optso2 size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 158.2 us, p99 159.9 us, min 129.5 us, max 386.1 us, 6267 req/s, 1.596 s
+--- TABLE round=4 arm=opts size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 160.2 us, p99 162.0 us, min 129.9 us, max 383.1 us, 6199 req/s, 1.613 s
+--- TABLE round=4 arm=settings size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 162.5 us, p99 164.4 us, min 130.7 us, max 396.0 us, 6118 req/s, 1.634 s
+--- TABLE round=4 arm=noavx size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 162.0 us, p99 163.8 us, min 130.7 us, max 394.5 us, 6129 req/s, 1.632 s
+--- TABLE round=4 arm=stock size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 160.5 us, p99 162.2 us, min 129.9 us, max 392.5 us, 6183 req/s, 1.617 s
+--- TIMING arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.6 us, p99 53.1 us, min 46.6 us, max 276.2 us, 18727 req/s, 0.534 s
+ENCTIME guest n 80116 errand 462041052 outside 705009118 | enclave n 80116 inside 371459574 cycles
+--- TIMING arm=host size=4k
+HTIME n 8192 inside 000054193594 cycles
+HTIME n 8192 inside 000041575304 cycles
+HTIME n 8192 inside 000041630814 cycles
+HTIME n 8192 inside 000041207590 cycles
+HTIME n 8192 inside 000041798300 cycles
+HTIME n 8192 inside 000041629868 cycles
+HTIME n 8192 inside 000041880306 cycles
+HTIME n 8192 inside 000041595460 cycles
+HTIME n 8192 inside 000041563934 cycles
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 48.7 us, p99 50.2 us, min 44.8 us, max 19328.4 us, 14744 req/s, 0.678 s
+--- TIMING arm=enclave size=4k
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 51.8 us, p99 53.1 us, min 46.5 us, max 6193.1 us, 18460 req/s, 0.542 s
+ENCTIME guest n 80116 errand 475778138 outside 707678546 | enclave n 80116 inside 372035602 cycles
+--- TIMING arm=host size=4k
+HTIME n 8192 inside 000041713008 cycles
+HTIME n 8192 inside 000041695844 cycles
+HTIME n 8192 inside 000041791546 cycles
+HTIME n 8192 inside 000041732022 cycles
+HTIME n 8192 inside 000041586946 cycles
+HTIME n 8192 inside 000041749608 cycles
+HTIME n 8192 inside 000041845388 cycles
+HTIME n 8192 inside 000041566608 cycles
+HTIME n 8192 inside 000041774206 cycles
+HTIME n 8192 inside 000041744282 cycles
+TLSBENCH path=/4k.bin size=4096 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 48.8 us, p99 50.3 us, min 48.1 us, max 19326.6 us, 14332 req/s, 0.698 s
+--- TIMING arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 177.6 us, p99 180.0 us, min 148.4 us, max 6412.3 us, 5562 req/s, 1.798 s
+ENCTIME guest n 130116 errand 1397239236 outside 2425172678 | enclave n 130116 inside 1232015512 cycles
+--- TIMING arm=host size=64k
+HTIME n 8192 inside 000058961110 cycles
+HTIME n 8192 inside 000085180910 cycles
+HTIME n 8192 inside 000085882120 cycles
+HTIME n 8192 inside 000085992346 cycles
+HTIME n 8192 inside 000085124572 cycles
+HTIME n 8192 inside 000085832132 cycles
+HTIME n 8192 inside 000085917800 cycles
+HTIME n 8192 inside 000084577008 cycles
+HTIME n 8192 inside 000085745164 cycles
+HTIME n 8192 inside 000085097198 cycles
+HTIME n 8192 inside 000085923930 cycles
+HTIME n 8192 inside 000085820810 cycles
+HTIME n 8192 inside 000085061192 cycles
+HTIME n 8192 inside 000085977892 cycles
+HTIME n 8192 inside 000086088706 cycles
+HTIME n 8192 inside 000084602642 cycles
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 173.3 us, p99 175.3 us, min 140.9 us, max 19428.7 us, 4866 req/s, 2.055 s
+--- TIMING arm=enclave size=64k
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 178.0 us, p99 179.9 us, min 149.4 us, max 6414.0 us, 5533 req/s, 1.807 s
+ENCTIME guest n 130116 errand 1418036984 outside 2424107776 | enclave n 130116 inside 1239431566 cycles
+--- TIMING arm=host size=64k
+HTIME n 8192 inside 000083888732 cycles
+HTIME n 8192 inside 000084810424 cycles
+HTIME n 8192 inside 000085666390 cycles
+HTIME n 8192 inside 000085902762 cycles
+HTIME n 8192 inside 000084925534 cycles
+HTIME n 8192 inside 000086185812 cycles
+HTIME n 8192 inside 000086045698 cycles
+HTIME n 8192 inside 000084851582 cycles
+HTIME n 8192 inside 000085994696 cycles
+HTIME n 8192 inside 000085935440 cycles
+HTIME n 8192 inside 000084830732 cycles
+HTIME n 8192 inside 000085782470 cycles
+HTIME n 8192 inside 000085148112 cycles
+HTIME n 8192 inside 000086036380 cycles
+HTIME n 8192 inside 000086045992 cycles
+HTIME n 8192 inside 000084735242 cycles
+TLSBENCH path=/64k.bin size=65536 reqs=10000 done=10000 bad=0 conns=10 mode=keepalive: p50 173.1 us, p99 175.1 us, min 141.2 us, max 19445.8 us, 4871 req/s, 2.053 s
+ENCSTATS end bounced 1312507 inside 296820 refused 0 (last 0) rejected 0 (last 0) brk 968 KB map 236 KB peak 236 KB
+ENCLAVE_NGINX DONE

@@ -40,6 +40,24 @@ enc_errand(long op, long a, long b, long c)
 		if (i >= 0 && shm[q->a[i]] == '/' && shm[q->a[i] + 1] == 'n') q->a[i]++;
 	}
 
+#ifdef HOST_TIMING
+	{ /* every 8,192 calls: cycles inside, for comparison with the component (encnginx time) */
+		static char l[] = "HTIME n 8192 inside 000000000000 cycles\n";
+		static unsigned long n;
+		unsigned long v;
+		long w[6] = { 1, (long)l, sizeof(l) - 1 };
+
+		if (!n) enclave_op(ENC_OP_TIMING, 1, 0, 0);
+		if (++n % 8192 == 0) {
+			enclave_op(ENC_OP_STATS, 0x100000, 0, 0);
+			v = ((struct enc_stats *)(shm + 0x100000))->t_cycles;
+			for (int k = 0; k < 12; k++, v /= 10) l[31 - k] = '0' + v % 10;
+			enc_sys6(1, w);
+			enclave_op(ENC_OP_TIMING, 1, 0, 0);
+		}
+	}
+#endif
+
 	return r;
 }
 

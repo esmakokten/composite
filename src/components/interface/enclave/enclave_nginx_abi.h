@@ -19,6 +19,8 @@
 #define ENC_PROG_NGINX 16 /* RUN(ENC_PROG_NGINX, epoch seconds) */
 #define ENC_OP_STATS   8  /* (off): struct enc_stats at off -> 0 */
 
+#define ENC_OP_TIMING  9  /* (1 or 0): zero the two counters below and count, or stop -> 0 */
+
 #define ENC_EXITED 3      /* RUN/RESUME: the program called exit; a[0] of page 0 is its status */
 
 /* struct enc_req, extended: the first fields are enclave_abi.h's, so offsets are unchanged. */
@@ -43,6 +45,14 @@ struct enc_stats {
 	unsigned long last_refused_nr;
 	unsigned long heap_brk, heap_map_pages, heap_map_peak;
 	unsigned int  by_nr[ENC_NR_MAX];   /* bounces per system-call number */
+	unsigned long t_n, t_cycles;       /* while timing: RESUMEs, and the cycles spent inside them */
+};
+
+/* The guest's half of the same measurement, in the shared buffer's second MiB (encnginx time). */
+#define ENC_GTIME_OFF 0x140000
+struct enc_gtime {
+	unsigned long on, n, in_errand, outside; /* RESUMEs; cycles from call to return; cycles between them */
+	unsigned long last;
 };
 
 #endif /* ENCLAVE_NGINX_ABI_H */
