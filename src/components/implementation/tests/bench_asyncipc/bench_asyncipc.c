@@ -155,6 +155,7 @@ bench_mode(int mode)
 enum { XC_POLL, XC_WAKE, XC_BOTH };
 static const char *xnames[] = { "poll", "wake", "both" };
 static unsigned long busy;
+static unsigned long rets, rets_none, rets_evt; /* XC_BOTH: receives that returned; those with no send; with a thread event */
 
 static inline cycles_t
 xcall(int ring, int how, int batch)
@@ -179,6 +180,9 @@ xcall(int ring, int how, int batch)
 			tcap_time_t to;
 
 			cos_sched_rcv(client_aep.rcv, RCV_ALL_PENDING, 0, &rcvd, &tid, &blocked, &cyc, &to);
+			rets++;
+			if (!rcvd) rets_none++;
+			if (tid) rets_evt++;
 		}
 		return sent;
 	}
@@ -220,6 +224,7 @@ bench_xcore(int core, int how, cycles_t wait)
 	}
 	w0 = r->wakeups;
 	e0 = r->empty;
+	rets = rets_none = rets_evt = 0;
 	for (batch = 1; batch <= AIPC_SLOTS; batch *= 2) {
 		for (i = 0; i < N; i++) {
 			cycles_t s;
@@ -231,6 +236,7 @@ bench_xcore(int core, int how, cycles_t wait)
 			check(ring, batch);
 		}
 		if (batch == 1) printc("AIPC %s wakeups %lu empty %lu for %d calls\n", arm, r->wakeups - w0, r->empty - e0, N);
+		if (batch == 1 && how == XC_BOTH) printc("AIPC %s client receives %lu, without a send %lu, with a thread event %lu\n", arm, rets, rets_none, rets_evt);
 		report(arm, "roundtrip", batch, v);
 	}
 
@@ -276,6 +282,7 @@ client(void *d)
 	for (i = 0; i < AIPC_NMODES; i++) {
 		thdid_t t = asyncipc_server(i);
 
+		if (i == AIPC_PARENT) continue;
 		snd[i] = capmgr_asnd_create(asyncipc_compid(), t);
 		printc("AIPC %s server thread %ld, send endpoint %ld\n", names[i], (long)t, (long)snd[i]);
 		assert(t && snd[i]);
@@ -350,6 +357,10 @@ client(void *d)
 	bench_mode(AIPC_SCHED);
 	bench_mode(AIPC_PAIR);
 	/* Last: from here on the kernel delivers this server's events to us, not to the scheduler. */
+	ret = asyncipc_setup_core(cos_compid(), client_aep.tid);
+	assert(ret == 0);
+	snd[AIPC_PARENT] = capmgr_asnd_create(asyncipc_compid(), asyncipc_server(AIPC_PARENT));
+	assert(snd[AIPC_PARENT]);
 	bench_mode(AIPC_PARENT);
 
 	printc("AIPC DONE errors %lu\n", errors);

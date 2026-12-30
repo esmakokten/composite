@@ -55,7 +55,11 @@ static inline word_t aipc_work(word_t v) { return v + 1; }
 int     asyncipc_setup(cbuf_t shm, compid_t client, thdid_t client_tid);
 /* The server thread of a mode, to ask the capability manager for a send endpoint to it. */
 thdid_t asyncipc_server(int mode);
-/* Create the server thread of the calling core (not core 0). After asyncipc_setup. */
+/*
+ * Create the server thread of the calling core, after asyncipc_setup. On core 0 that is
+ * AIPC_PARENT, and from then on the client must not sleep: the scheduler is not told that this
+ * server blocked, so it dispatches it, and the server blocking again wakes its parent, the client.
+ */
 int     asyncipc_setup_core(compid_t client, thdid_t client_tid);
 /* Serve this core's ring by spinning on it, on the caller's thread, until ring->stop. */
 int     asyncipc_poll(void);

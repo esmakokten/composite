@@ -72,15 +72,15 @@ asyncipc_setup(cbuf_t id, compid_t client, thdid_t client_tid)
 	for (i = 0; i < AIPC_NMODES; i++) {
 		struct server *s      = &servers[i];
 		int            owntc  = i == AIPC_POST;
-		thdid_t        parent = i == AIPC_PARENT ? client_tid : 0;
 
+		if (i == AIPC_PARENT) continue; /* see asyncipc_setup_core */
 		s->mode = i;
 		if (i == AIPC_PAIR) {
 			s->reply = capmgr_asnd_create(client, client_tid);
 			if (!s->reply) return -2;
 		}
 		/* sched_aep_create calls the function with the data only, not (rcv, data) */
-		if (!sched_aep_create(&s->aep, (cos_aepthd_fn_t)server_loop, s, owntc, parent, 0, 0)) return -3;
+		if (!sched_aep_create(&s->aep, (cos_aepthd_fn_t)server_loop, s, owntc, 0, 0, 0)) return -3;
 		if (sched_thd_param_set(s->aep.tid, sched_param_pack(SCHEDP_PRIO, 10))) return -4;
 	}
 
@@ -90,14 +90,15 @@ asyncipc_setup(cbuf_t id, compid_t client, thdid_t client_tid)
 int
 asyncipc_setup_core(compid_t client, thdid_t client_tid)
 {
-	int            mode = AIPC_XCORE + cos_cpuid() - 1;
+	int            core = cos_cpuid();
+	int            mode = core ? AIPC_XCORE + core - 1 : AIPC_PARENT;
 	struct server *s    = &servers[mode];
 
-	if (cos_cpuid() == 0 || !shm) return -1;
+	if (!shm) return -1;
 	s->mode  = mode;
 	s->reply = capmgr_asnd_create(client, client_tid);
 	if (!s->reply) return -2;
-	if (!sched_aep_create(&s->aep, (cos_aepthd_fn_t)server_loop, s, 0, 0, 0, 0)) return -3;
+	if (!sched_aep_create(&s->aep, (cos_aepthd_fn_t)server_loop, s, 0, core ? 0 : client_tid, 0, 0)) return -3;
 	if (sched_thd_param_set(s->aep.tid, sched_param_pack(SCHEDP_PRIO, 10))) return -4;
 
 	return 0;
